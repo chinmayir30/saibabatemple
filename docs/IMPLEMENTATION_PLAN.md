@@ -73,6 +73,17 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 - **Account Separation Rule (see Blueprint Section 8.1):**
   - **For Stages 1–9 (Dev/Sandbox):** Developer personal accounts are **allowed** for building & testing (`GitHub`, dev `Firebase` project, dev `Neon` DB, dev `Resend`, **Razorpay Test Mode `rzp_test_*` ONLY!**).
   - **For Stage 10 (Live Production):** Create **clean, fresh production accounts** strictly under the **trust's master email (2FA ON)** — **NEVER** submit live Razorpay KYC under a personal PAN/bank, **NEVER** verify the real domain on a personal Resend account if avoidable, and **NEVER** buy the trust's domain under a personal registrar.
+
+#### When You Actually Need Each Account *(No Rush!)*
+| Account | Need It Today? | Exactly When We Need It | Current Status / Dev Action |
+|---|---|---|---|
+| **GitHub** | **Ready** | Now (push `stage/01-foundation`) | ✅ Logged in as `chinmayir30` (`gh@2.97.0`) — awaiting repo name/URL to create & push |
+| **Neon** (`neon.tech`) | **Yes — next!** | **Stage 2** (database) | ⏳ Pending — sign up free, pick **`aws-ap-southeast-1` (Singapore)**, copy **pooled `DATABASE_URL`** into `.env.local` (never paste in chat!) |
+| **Google / Firebase** | **Soon** | **Stage 3** (Auth) & **Stage 4** (Storage) | ⏳ Plugin & CLI (`firebase-tools@16.0.1`) installed; run `npx -y firebase-tools@latest login` when ready *(Blaze needed later for Storage/App Hosting)* |
+| **Razorpay** (`razorpay.com`) | **Not yet** | **Stage 7** (code tests) / **Stage 10** (live money) | ⏳ Sign up for **Test Mode (`rzp_test_*`)** around Stage 7. **Live KYC** must be submitted by the **Temple Trust** in parallel! |
+| **Resend** (`resend.com`) | **Not yet** | **Stage 8** (emails) | ⏳ Sign up free around Stage 8 (verify real temple domain DNS only on the **trust's** Resend account in Stage 10) |
+| **Domain Registrar** | **Not yet** | **Stage 10** (custom domain go-live) | ⏳ Ask the temple trust whether they already own a domain and where it's registered (e.g., GoDaddy / Hostinger / Namecheap / BigRock / Cloudflare) |
+
 - Prepare all **6 trust-owned production accounts** before/by Stage 10: **Google/Firebase** (Blaze + billing alerts ₹250/₹500/₹1,000), **Neon PostgreSQL** (`aws-ap-southeast-1` Singapore), **Resend** (verify real domain `SPF`/`DKIM`/`DMARC`), **Razorpay**, **Domain Registrar**, **GitHub**.
 - Export/screenshot **ALL existing DNS records** (`A`, `AAAA`, `CNAME`, `MX`, `SPF`, `DKIM`, `DMARC`).
 - Submit **Razorpay trust KYC** (Trust Deed, PAN, 12A/80G, cancelled cheque, board resolution — exact name matching!) and confirm **international cards disabled** unless FCRA-approved.
@@ -103,6 +114,22 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 - `tests/unit/foundation.test.mjs` (covers `env.ts` guards, `date.ts` IST + FY boundary Mar 31 / Apr 1, `sanitize.ts` XSS/URL rejections, `api-client.ts` HTML error handling)
 
 **Stage 1 Gate:** `npm run typecheck; npm run lint; npm test; npm run build` pass; negative checks pass (missing `APP_ORIGIN` in prod throws; `rzp_live_` in preview throws; `javascript:` Maps URL rejected; Mar 31 vs Apr 1 FY boundary exact); `/api/health` returns `200`; `git status` & `git diff --stat` clean; PR review & approval.
+
+> [!NOTE]
+> **Stage 1 Status — Done vs. Not Done Yet *(updated 2026-12-22, branch `stage/01-foundation`, commit `555d6d9`)*:**
+> - **✅ Done:**
+>   - Local Git initialized on `main` (`7d423de`) + Stage 1 branch `stage/01-foundation` (`555d6d9`); `.gitignore` protects `.env*`, service keys, and excludes `Temple_Project_Overview.pdf` from Git (kept on disk).
+>   - Installed `next@16.5.3`, `react@^19.3.1`, `zod@^4.6.7`, `tailwindcss@^4.3.5`, `eslint@^9.0.0`, `eslint-config-next@16.5.3`, `tsx@^4.23.16`, `typescript@~5.9.3`.
+>   - Created `.nvmrc`, `.env.example`, `tsconfig.json` (`strict: true`), `eslint.config.mjs`, `postcss.config.mjs`, `next.config.ts`, `apphosting.yaml` skeleton, `.github/workflows/ci.yml`.
+>   - Created canonical helpers `src/lib/env.ts`, `src/lib/date.ts` (IST + FY `SSB-2026-27-0001`), `src/lib/sanitize.ts`, `src/lib/api-client.ts`, `src/instrumentation.ts`.
+>   - Created `src/app/layout.tsx`, `globals.css` (WCAG AA tokens), `page.tsx`, `error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx`, `/api/health`, and `tests/unit/foundation.test.ts` (note: `.ts` via `tsx --test` instead of `.mjs`).
+>   - Verified: `typecheck` (0), `lint` (0), `test` (11/11 pass), `build` (0), live `/api/health` (`200` + headers + `no-store`), `/does-not-exist` (`404`), negative boot checks (`APP_ORIGIN` missing in prod + `rzp_live_` in preview).
+>   - Plugins installed: **Firebase** (`firebase-tools@16.0.1`) & **GitHub** (`gh@2.97.0`, logged in as `chinmayir30`).
+> - **⏳ Not Done Yet (Pending Before Merging Stage 1 / Starting Stage 2):**
+>   - Manual user check & explicit **"Stage 1 passed"** approval.
+>   - Creating/linking the **GitHub remote repo**, pushing `stage/01-foundation`, opening PR, verifying **GitHub Actions CI** runs green, and squash-merging to `main`.
+>   - **Stage 0 account items not done yet:** Firebase CLI login (`npx -y firebase-tools@latest login`), Neon DB creation (`aws-ap-southeast-1` pooled `DATABASE_URL` in `.env.local`), Razorpay account/KYC, Resend account, Domain Registrar check, and `<TBD — Day 0>` temple identity/content inputs.
+>   - Minor notes to keep in mind: local Node is `v26.12.1` (target `.nvmrc` = `22`), `eslint@9.39.5` logged a deprecation notice (kept for `eslint-config-next@16.5.3`), npm 11 warned `esbuild@0.28.2` postinstall script isn't approved yet (`tsx` still works).
 
 ---
 
