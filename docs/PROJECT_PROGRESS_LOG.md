@@ -52,6 +52,10 @@
   - Fixed strict TS implicit `any` on `src/lib/api-client.ts` line 37 before final green build.
   - Verified: `typecheck` (0), `lint` (0), `test` (11/11, 0), `build` (0), live `/api/health` (`200` + headers + `no-store`), `/does-not-exist` (`404`), negative boot (`APP_ENV=production` missing `APP_ORIGIN` + `APP_ENV=preview` with `rzp_live_`).
   - Open minor notes: local Node is `v26.12.1` (prod target `.nvmrc` = `22`); `eslint@9.39.5` logged deprecation notice (kept for `eslint-config-next@16.5.3` plugin compatibility); npm 11 warned `esbuild@0.28.2` postinstall script not approved yet (`tsx` still ran cleanly).
+- **Plugins & Account Policy locked:**
+  - Installed **Firebase** (`firebase-tools@16.0.1`) and **GitHub** (`gh@2.97.0`) plugins.
+  - Verified GitHub connected as `chinmayir30` (`repo`, `workflow`, `read:org`, `gist`). Firebase CLI login pending interactive sign-in (`npx -y firebase-tools@latest login`).
+  - Documented full **Dev Sandbox vs. Trust-Owned Production Handover Policy** (Blueprint Section 8.1, Implementation Plan Stage 0 & Stage 10, `AGENTS.md`): developer personal accounts OK strictly for Dev/Sandbox (Stages 1–9) and Razorpay **Test Mode ONLY**; Stage 10 creates fresh Prod accounts under trust master email, transfers GitHub repo, and uses trust's legal entity for live Razorpay KYC.
 
 ---
 
@@ -66,6 +70,7 @@
 | 2026-12-21 | **Self-healing 15-min slot holds** (no cron required) | Live capacity computed atomically from `confirmed` + unexpired `pending_payment` rows inside `SELECT ... FOR UPDATE`. |
 | 2026-12-21 | **Receipt format `SSB-2026-27-0001`** (IST FY April 1 → March 31) | Filename/URL/CSV-safe hyphens; voided receipts never deleted or reused. |
 | 2026-12-22 | **Dedicated `media` table** (23 tables total) | Prevents hero/event/project/UPI-QR images from leaking into public `/gallery`. |
+| 2026-12-22 | **Dev Sandbox (Stages 1–9) → Fresh Trust-Owned Prod (Stage 10)** | Safe to develop on developer accounts (`rzp_test_*` only!). Live production Firebase, Neon, Resend, Domain & **non-transferable Razorpay KYC** MUST be under the Temple Trust's master email/legal entity. |
 
 ---
 

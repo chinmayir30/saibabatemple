@@ -70,7 +70,10 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 
 ### Stage 0 — External Prep & `<TBD — Day 0>` Collection *(Non-code, Parallel)*
 **Owner:** User / Temple Trust (I guide with exact checklists when ready)
-- Create all **6 trust-owned accounts** under the dedicated trust master email (2FA ON): **Google/Firebase** (Blaze + billing alerts ₹250/₹500/₹1,000), **Neon PostgreSQL** (`aws-ap-southeast-1` Singapore), **Resend** (start DNS `SPF`/`DKIM`/`DMARC` verification early!), **Razorpay**, **Domain Registrar**, **GitHub**.
+- **Account Separation Rule (see Blueprint Section 8.1):**
+  - **For Stages 1–9 (Dev/Sandbox):** Developer personal accounts are **allowed** for building & testing (`GitHub`, dev `Firebase` project, dev `Neon` DB, dev `Resend`, **Razorpay Test Mode `rzp_test_*` ONLY!**).
+  - **For Stage 10 (Live Production):** Create **clean, fresh production accounts** strictly under the **trust's master email (2FA ON)** — **NEVER** submit live Razorpay KYC under a personal PAN/bank, **NEVER** verify the real domain on a personal Resend account if avoidable, and **NEVER** buy the trust's domain under a personal registrar.
+- Prepare all **6 trust-owned production accounts** before/by Stage 10: **Google/Firebase** (Blaze + billing alerts ₹250/₹500/₹1,000), **Neon PostgreSQL** (`aws-ap-southeast-1` Singapore), **Resend** (verify real domain `SPF`/`DKIM`/`DMARC`), **Razorpay**, **Domain Registrar**, **GitHub**.
 - Export/screenshot **ALL existing DNS records** (`A`, `AAAA`, `CNAME`, `MX`, `SPF`, `DKIM`, `DMARC`).
 - Submit **Razorpay trust KYC** (Trust Deed, PAN, 12A/80G, cancelled cheque, board resolution — exact name matching!) and confirm **international cards disabled** unless FCRA-approved.
 - Collect approved high-res temple photos, hero shrine photo, history, timings, seva prices/capacities, Trust Reg. No., Bank/UPI QR fallback, and 2 trustee contacts for `super_admin`.
@@ -252,15 +255,16 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 - `.github/workflows/backup-db.yml` (daily encrypted `pg_dump` → private Firebase Storage `backups/db-YYYY-MM-DD.sql.gz.enc` with 60-day GCS lifecycle rule!)
 - `docs/TRUSTEE_RUNBOOK.md` (plain-English 2-page guide: 6-account map, 7 emergencies, Form 10BD + annual ex-trustee review, card/domain renewal calendar, offline `PAN_ENCRYPTION_KEY`/`BACKUP_ENCRYPTION_KEY` locations, maintenance boundary)
 
-#### Cutover & Handover Execution
+#### Cutover & Handover Execution *(Fresh Trust-Owned Production Accounts — Blueprint Section 8.1)*
+0. **Clean Prod Account Provisioning (under trust master email, 2FA ON):** Transfer GitHub repo to trust org (reconnect App Hosting right after!); create **fresh Prod Firebase** project (trust billing card + alerts), **fresh Prod Neon DB** (`aws-ap-southeast-1`, run `drizzle-kit migrate` — start receipts cleanly at `SSB-2026-27-0001`!), and **fresh Prod Resend** (verify real domain `SPF`/`DKIM`/`DMARC`). **Never copy dev test bookings/donations/users into prod!**
 1. Deploy Firebase App Hosting (`asia-southeast1`), deploy `storage.rules` + **prod `storage.cors.json`** (`us-central1`), apply **60-day GCS lifecycle rule on `backups/`** (`gcloud storage buckets update --lifecycle-file`), configure Cloud Billing alerts (**₹250 / ₹500 / ₹1,000**), restrict Browser Firebase API key by HTTP referrers.
 2. Run **1 actual restore drill** from the encrypted `pg_dump` backup into a temporary Neon branch (verify row counts + PAN decrypt!).
 3. Configure uptime monitor on **shallow `/api/health`** (5 min, alerts human email/SMS) — confirm Neon scales to zero!
 4. Run **Playwright E2E (`npx playwright install chromium`) + WhatsApp in-app browser + real Android 4G** pass; test **App Hosting rollback** to previous rollout once.
 5. Lower DNS TTL 24h prior → attach custom domain → **preserve ALL `MX`/`SPF`/`DKIM`/`DMARC` records** → verify SSL + `301` `www`/apex → **decommission/`301` any old preview URL** (e.g., `saibabatemple.netlify.app`).
-6. Switch Razorpay to **LIVE keys** (after KYC approval) + register live webhook URL/secret → execute **₹1/₹10 real live donation + seva booking** → confirm settlement, PDF receipt email, CSV match, and test **1 refund**.
+6. Switch Razorpay to **LIVE keys** (from trust's approved KYC account only — never personal PAN!) + register live webhook URL/secret → execute **₹1/₹10 real live donation + seva booking** → confirm settlement, PDF receipt email, CSV match, and test **1 refund**.
 7. Verify **Google Search Console** + **Google Business Profile** (exact NAP match) under trust's master Google account.
-8. Provision **2 independent trustee `super_admin` accounts (MFA ON)** → live training → hand over Runbook + offline backup copy → **remove all developer IAM/GitHub/admin accounts & rotate secrets**.
+8. Provision **2 independent trustee `super_admin` accounts (MFA ON)** → live training → hand over Runbook + offline backup copy → **remove all developer IAM/GitHub/admin accounts & rotate secrets** *(do not discard `PAN_ENCRYPTION_KEY` without re-encrypting existing PAN rows!)*.
 
 ---
 
