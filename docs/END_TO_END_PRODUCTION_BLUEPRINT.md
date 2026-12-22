@@ -527,6 +527,31 @@ A plain-English **2-page PDF** covering:
 3. **Annual Reminders:** **Form 10BD** filing (CA/accounts), **annual ex-trustee access review**, **domain/card renewal check**, **offline backup copy update**.
 4. **Clear Maintenance Boundary:** Explicit agreement on who handles Next.js/Node/dependency security patches and outages after launch.
 
+### 8.1 Developer Sandbox vs. Trust-Owned Production Account Handover Policy
+
+> [!CAUTION]
+> **Hard Rule:** You **MAY** build and test Stages 1–9 using the **developer's personal accounts strictly as a Dev/Sandbox environment**. You must **NEVER** leave the live temple production website, live billing card, live domain, or **live Razorpay KYC** under a developer's personal account.
+
+Because every database schema, security rule, CORS rule, env config, and admin bootstrap script is **version-controlled and repeatable**, the cleanest handover strategy is:
+- **Stages 1–9 (Dev / Testing):** Build & verify inside developer sandbox accounts (zero risk of polluting live data with test bookings, test donations, or test photos).
+- **Stage 10 (Live Production Cutover):** Spin up **fresh, clean production accounts directly under the Temple Trust's master email (2FA ON)** — takes ~20 minutes total because everything is scripted (`drizzle-kit migrate`, `firebase deploy --only storage`, `storage.cors.json`, `apphosting.yaml`, `scripts/bootstrap-admin.mjs`).
+
+| Account | Build on Dev Account Now? | Exact Handover Method (Stage 10) | Gotchas & Warnings |
+|---|---|---|---|
+| **GitHub** | **Yes** (`chinmayir30` private repo during dev) | `Settings → General → Transfer ownership` to the **trust's GitHub org/account** | Transferring breaks **Firebase App Hosting**'s GitHub app link → reconnect/recreate the App Hosting backend immediately after transfer (5 min). Remove dev collaborators after handover. |
+| **Firebase / Google Cloud** | **Yes** (Dev project for Stages 1–9) | **Recommended:** Create a **fresh Prod project** under the trust's Google account (Blaze + trust billing card + budget alerts ₹250/₹500/₹1,000), deploy `storage.rules` + `storage.cors.json`, connect App Hosting (`asia-southeast1`), run `bootstrap-admin.mjs` for 2 trustees. *(Alternative: transfer IAM Owner + switch Cloud Billing Account to trust's card, then remove dev IAM.)* | Fresh Prod guarantees zero leftover test Auth users, test photos, or mixed billing history. **Never** leave a personal credit card attached. |
+| **Neon PostgreSQL** | **Yes** (Dev DB for Stages 2–9) | Create a **fresh Prod project** (`aws-ap-southeast-1` Singapore) under the trust's email, run `drizzle-kit migrate` + opt-in seed (real approved content only), put new pooled `DATABASE_URL` into **Secret Manager**. | Never copy dev test donations/bookings/receipt counters into prod! Keep prod receipt sequence starting cleanly at `SSB-2026-27-0001`. |
+| **Resend** | **Yes** (Dev account for testing) | Create **Prod Resend account** under the trust's email; **verify the temple's real domain DNS (`SPF`/`DKIM`/`DMARC`) directly on the trust's Resend account** (do not verify the real domain on a personal dev account first!). | Put the new prod `RESEND_API_KEY` into Secret Manager and verify 1 real inbox delivery (not spam!). |
+| **Razorpay** | **Test Mode ONLY (`rzp_test_*`)** | **NON-TRANSFERABLE FOR LIVE KYC!** Live Razorpay KYC *must* be submitted strictly under the **Temple Trust's PAN, Trust Deed, 12A/80G certificates, cancelled cheque, and board resolution**. | **NEVER** submit live KYC under a developer's personal PAN or bank account. App's `env.ts` hard-crashes if `rzp_live_*` is ever set outside `APP_ENV=production`. |
+| **Domain Registrar** | **No** (Keep under trust!) | Keep the domain owned inside the **temple trust's own registrar account**; request temporary DNS edit access only for Stage 10 cutover (export/backup all existing `A`/`CNAME`/`MX`/`SPF`/`DKIM`/`DMARC` records first!). | Never buy or hold a client's primary domain inside a personal registrar account if avoidable. |
+
+**Offboarding & Secret Rotation Checklist (Final Step of Stage 10):**
+- [ ] Confirm **trust billing card** is primary on Google Cloud (and dev card removed, if ever used).
+- [ ] Confirm **2 independent trustee `super_admin` accounts (MFA ON)** can log in, edit content, view ledger, and manage admins independently.
+- [ ] Remove developer accounts from: `/admin`, Firebase Auth/IAM, GitHub repo, Neon org, Resend team, Razorpay users, Google Search Console, Google Business Profile, and Domain Registrar.
+- [ ] Rotate any secrets that existed on developer machines during build (`RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `RESEND_API_KEY`, `READY_CHECK_TOKEN`, Neon DB password; **note:** only rotate `PAN_ENCRYPTION_KEY` via a re-encryption script, never discard the key holding live encrypted PANs!).
+- [ ] Deliver encrypted offline backup copy (DB dump, original high-res photos, DNS backup sheet, key locations).
+
 ---
 
 ## Immediate Next Step

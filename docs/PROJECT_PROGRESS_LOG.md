@@ -3,10 +3,10 @@
 > Live record of **everything done, currently in progress, blocked, and decided**. Updated at the end of every stage (and whenever an architecture decision or key document changes) so any new session or teammate can pick up instantly without losing context.
 
 ## Current Status Snapshot
-- **Current Stage:** Stage 0 / Pre-Implementation *(Planning & Documentation Complete — waiting on answers to 6 Open Questions & approval to start Stage 1)*
-- **Last Completed Milestone:** Documentation, Skill, Rules, Blueprint & 10-Stage Implementation Plan locked inside `docs/`
-- **Git Status:** Not initialized yet *(planned in Stage 1 on approval)*
-- **Next Action:** Answer the 6 Open Questions in [`docs/IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md) → approve to begin **Stage 1 (`stage/01-foundation`)**
+- **Current Stage:** **Stage 1 Complete — Awaiting User Gate Approval** (`branch: stage/01-foundation`)
+- **Last Completed Milestone:** Next.js 16 + React 19 + TS strict + Tailwind v4 + ESLint + Zod core helpers (`env.ts`, `date.ts`, `sanitize.ts`, `api-client.ts`) + `instrumentation.ts` + error/loading/404 pages + `/api/health` + CI workflow + 11 unit tests + live/negative boot smoke tests all passing.
+- **Git Status:** Local Git initialized on `main` (`7d423de`); Stage 1 committed on branch `stage/01-foundation` (no remote pushed yet — awaiting GitHub repo URL).
+- **Next Action:** User tests Stage 1 locally → approves **"Stage 1 passed — proceed to Stage 2"** (+ shares Neon pooled `DATABASE_URL` or local Postgres setup for Stage 2, and answers remaining `<TBD — Day 0>` items when ready).
 
 ---
 
@@ -15,7 +15,7 @@
 | Stage | Name | Branch | Status | Approved Date | Notes |
 |---|---|---|---|---|---|
 | **Stage 0** | External Prep & `<TBD — Day 0>` Inputs | — | Pending (User/Trust) | — | 6 trust accounts, DNS/MX backup, Razorpay KYC, content/photos |
-| **Stage 1** | Project Scaffold, Shared Core & CI | `stage/01-foundation` | Not started | — | Blocked on Open Questions & plan approval |
+| **Stage 1** | Project Scaffold, Shared Core & CI | `stage/01-foundation` | **Awaiting approval** | — | All automated + negative boot smoke tests passed; ready for user verification |
 | **Stage 2** | Database & ORM (`Neon` + `Drizzle` `pg` Pool) | `stage/02-database` | Not started | — | 23 tables |
 | **Stage 3** | Auth & Security Layer (`Firebase Auth` + `__session`) | `stage/03-auth-security` | Not started | — | `browserSessionPersistence`, `revokeRefreshTokens`, CSP/HSTS |
 | **Stage 4** | Image Storage & Upload Pipeline (`Firebase Storage`) | `stage/04-storage-media` | Not started | — | `us-central1`, `storage.rules`, `storage.cors.json`, WebP |
@@ -43,6 +43,19 @@
 - Created and audited 10-stage executable plan → copied to [`docs/IMPLEMENTATION_PLAN.md`](./IMPLEMENTATION_PLAN.md) (patched 7 final gaps: CI `next build` env bypass, `storage.cors.json`, `super_admin`-only Storage delete, dedicated `media` table = 23 tables total, order-before-Razorpay safety, `apphosting.yaml` `[RUNTIME]` secrets + CSP completeness, exact Razorpay webhook events, build-safe `sitemap.ts`, Stage 10 Playwright/lifecycle commands).
 - Copied all planning/audit docs into `c:\Users\User\Downloads\TEMPLE\docs\` so every future session can read them directly from the repository.
 - Created this live [`docs/PROJECT_PROGRESS_LOG.md`](./PROJECT_PROGRESS_LOG.md) and linked all docs from `AGENTS.md`.
+- **Stage 1 (`stage/01-foundation`) built & verified:**
+  - Initialized local Git (`main` commit `7d423de` with docs/rules/skill; `Temple_Project_Overview.pdf` kept on disk & ignored in `.gitignore`).
+  - Installed `next@16.5.3`, `react@^19.3.1`, `zod@^4.6.7`, `tailwindcss@^4.3.5`, `eslint@^9.0.0`, `eslint-config-next@16.5.3`, `tsx@^4.23.16`, `typescript@~5.9.3` (`366` packages, zero peer errors).
+  - Created `.nvmrc`, `.env.example`, `tsconfig.json`, `eslint.config.mjs`, `postcss.config.mjs`, `next.config.ts`, `apphosting.yaml`, `.github/workflows/ci.yml`.
+  - Created canonical helpers `src/lib/env.ts`, `src/lib/date.ts` (IST + FY `SSB-2026-27-0001`), `src/lib/sanitize.ts`, `src/lib/api-client.ts`, `src/instrumentation.ts`.
+  - Created `src/app/layout.tsx`, `globals.css` (WCAG AA base tokens), `page.tsx`, `error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx`, `api/health/route.ts`, and `tests/unit/foundation.test.ts` (11/11 passing).
+  - Fixed strict TS implicit `any` on `src/lib/api-client.ts` line 37 before final green build.
+  - Verified: `typecheck` (0), `lint` (0), `test` (11/11, 0), `build` (0), live `/api/health` (`200` + headers + `no-store`), `/does-not-exist` (`404`), negative boot (`APP_ENV=production` missing `APP_ORIGIN` + `APP_ENV=preview` with `rzp_live_`).
+  - Open minor notes: local Node is `v26.12.1` (prod target `.nvmrc` = `22`); `eslint@9.39.5` logged deprecation notice (kept for `eslint-config-next@16.5.3` plugin compatibility); npm 11 warned `esbuild@0.28.2` postinstall script not approved yet (`tsx` still ran cleanly).
+- **Plugins & Account Policy locked:**
+  - Installed **Firebase** (`firebase-tools@16.0.1`) and **GitHub** (`gh@2.97.0`) plugins.
+  - Verified GitHub connected as `chinmayir30` (`repo`, `workflow`, `read:org`, `gist`). Firebase CLI login pending interactive sign-in (`npx -y firebase-tools@latest login`).
+  - Documented full **Dev Sandbox vs. Trust-Owned Production Handover Policy** (Blueprint Section 8.1, Implementation Plan Stage 0 & Stage 10, `AGENTS.md`): developer personal accounts OK strictly for Dev/Sandbox (Stages 1–9) and Razorpay **Test Mode ONLY**; Stage 10 creates fresh Prod accounts under trust master email, transfers GitHub repo, and uses trust's legal entity for live Razorpay KYC.
 
 ---
 
@@ -57,6 +70,7 @@
 | 2026-12-21 | **Self-healing 15-min slot holds** (no cron required) | Live capacity computed atomically from `confirmed` + unexpired `pending_payment` rows inside `SELECT ... FOR UPDATE`. |
 | 2026-12-21 | **Receipt format `SSB-2026-27-0001`** (IST FY April 1 → March 31) | Filename/URL/CSV-safe hyphens; voided receipts never deleted or reused. |
 | 2026-12-22 | **Dedicated `media` table** (23 tables total) | Prevents hero/event/project/UPI-QR images from leaking into public `/gallery`. |
+| 2026-12-22 | **Dev Sandbox (Stages 1–9) → Fresh Trust-Owned Prod (Stage 10)** | Safe to develop on developer accounts (`rzp_test_*` only!). Live production Firebase, Neon, Resend, Domain & **non-transferable Razorpay KYC** MUST be under the Temple Trust's master email/legal entity. |
 
 ---
 

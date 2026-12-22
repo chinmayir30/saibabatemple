@@ -70,7 +70,21 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 
 ### Stage 0 — External Prep & `<TBD — Day 0>` Collection *(Non-code, Parallel)*
 **Owner:** User / Temple Trust (I guide with exact checklists when ready)
-- Create all **6 trust-owned accounts** under the dedicated trust master email (2FA ON): **Google/Firebase** (Blaze + billing alerts ₹250/₹500/₹1,000), **Neon PostgreSQL** (`aws-ap-southeast-1` Singapore), **Resend** (start DNS `SPF`/`DKIM`/`DMARC` verification early!), **Razorpay**, **Domain Registrar**, **GitHub**.
+- **Account Separation Rule (see Blueprint Section 8.1):**
+  - **For Stages 1–9 (Dev/Sandbox):** Developer personal accounts are **allowed** for building & testing (`GitHub`, dev `Firebase` project, dev `Neon` DB, dev `Resend`, **Razorpay Test Mode `rzp_test_*` ONLY!**).
+  - **For Stage 10 (Live Production):** Create **clean, fresh production accounts** strictly under the **trust's master email (2FA ON)** — **NEVER** submit live Razorpay KYC under a personal PAN/bank, **NEVER** verify the real domain on a personal Resend account if avoidable, and **NEVER** buy the trust's domain under a personal registrar.
+
+#### When You Actually Need Each Account *(No Rush!)*
+| Account | Need It Today? | Exactly When We Need It | Current Status / Dev Action |
+|---|---|---|---|
+| **GitHub** | **Ready** | Now (push `stage/01-foundation`) | ✅ Logged in as `chinmayir30` (`gh@2.97.0`) — awaiting repo name/URL to create & push |
+| **Neon** (`neon.tech`) | **Yes — next!** | **Stage 2** (database) | ⏳ Pending — sign up free, pick **`aws-ap-southeast-1` (Singapore)**, copy **pooled `DATABASE_URL`** into `.env.local` (never paste in chat!) |
+| **Google / Firebase** | **Soon** | **Stage 3** (Auth) & **Stage 4** (Storage) | ⏳ Plugin & CLI (`firebase-tools@16.0.1`) installed; run `npx -y firebase-tools@latest login` when ready *(Blaze needed later for Storage/App Hosting)* |
+| **Razorpay** (`razorpay.com`) | **Not yet** | **Stage 7** (code tests) / **Stage 10** (live money) | ⏳ Sign up for **Test Mode (`rzp_test_*`)** around Stage 7. **Live KYC** must be submitted by the **Temple Trust** in parallel! |
+| **Resend** (`resend.com`) | **Not yet** | **Stage 8** (emails) | ⏳ Sign up free around Stage 8 (verify real temple domain DNS only on the **trust's** Resend account in Stage 10) |
+| **Domain Registrar** | **Not yet** | **Stage 10** (custom domain go-live) | ⏳ Ask the temple trust whether they already own a domain and where it's registered (e.g., GoDaddy / Hostinger / Namecheap / BigRock / Cloudflare) |
+
+- Prepare all **6 trust-owned production accounts** before/by Stage 10: **Google/Firebase** (Blaze + billing alerts ₹250/₹500/₹1,000), **Neon PostgreSQL** (`aws-ap-southeast-1` Singapore), **Resend** (verify real domain `SPF`/`DKIM`/`DMARC`), **Razorpay**, **Domain Registrar**, **GitHub**.
 - Export/screenshot **ALL existing DNS records** (`A`, `AAAA`, `CNAME`, `MX`, `SPF`, `DKIM`, `DMARC`).
 - Submit **Razorpay trust KYC** (Trust Deed, PAN, 12A/80G, cancelled cheque, board resolution — exact name matching!) and confirm **international cards disabled** unless FCRA-approved.
 - Collect approved high-res temple photos, hero shrine photo, history, timings, seva prices/capacities, Trust Reg. No., Bank/UPI QR fallback, and 2 trustee contacts for `super_admin`.
@@ -100,6 +114,29 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 - `tests/unit/foundation.test.mjs` (covers `env.ts` guards, `date.ts` IST + FY boundary Mar 31 / Apr 1, `sanitize.ts` XSS/URL rejections, `api-client.ts` HTML error handling)
 
 **Stage 1 Gate:** `npm run typecheck; npm run lint; npm test; npm run build` pass; negative checks pass (missing `APP_ORIGIN` in prod throws; `rzp_live_` in preview throws; `javascript:` Maps URL rejected; Mar 31 vs Apr 1 FY boundary exact); `/api/health` returns `200`; `git status` & `git diff --stat` clean; PR review & approval.
+
+#### Stage 1 Status Tracker — Done vs. Not Implemented *(updated 2026-12-22, branch `stage/01-foundation`)*
+
+| Item | Status | Notes |
+|---|---|---|
+| Local Git (`main` + `stage/01-foundation`) & `.gitignore` | **✅ Done** | `main` (`7d423de`), `stage/01-foundation` (`555d6d9`, `240e1d4`); `.env*`, keys & PDF ignored |
+| Next.js 16 + React 19 + TS strict + Tailwind v4 + Zod + ESLint | **✅ Done** | `next@16.5.3`, `zod@4.6.7`, `typescript@~5.9.3`, `eslint@9.39.5` (366 pkgs, 0 peer errors) |
+| Config files (`.nvmrc`, `.env.example`, `tsconfig`, `next.config`, `apphosting.yaml`, `ci.yml`) | **✅ Done** | `images: { unoptimized: true }`, baseline security headers, CI workflow ready |
+| Core helpers (`env.ts`, `date.ts`, `sanitize.ts`, `api-client.ts`, `instrumentation.ts`) | **✅ Done** | IST + FY `SSB-2026-27-0001`, fail-fast `APP_ORIGIN`/`rzp_live_`, HTML 502-safe fetch |
+| Error boundaries & `/api/health` (`error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx`) | **✅ Done** | Zero fake temple timings; shallow `/api/health` makes zero DB calls |
+| Automated tests (`typecheck`, `lint`, `test`, `build`) + live smoke checks | **✅ Done** | 11/11 unit tests (`tests/unit/foundation.test.ts` via `tsx --test`), `/api/health` `200`, `/does-not-exist` `404`, negative boot guards pass |
+| Plugins installed (`Firebase`, `GitHub`) | **✅ Done** | `firebase-tools@16.0.1` installed; `gh@2.97.0` logged in as `chinmayir30` |
+| **User manual verification & "Stage 1 passed" approval** | **⏳ Not Done** | Waiting for user to run Section 4 checks |
+| **GitHub remote repo created, `stage/01-foundation` pushed, PR & CI green** | **⏳ Not Done** | No remote repo URL yet — waiting for repo name |
+| **Squash & merge `stage/01-foundation` → `main`** | **⏳ Not Done** | Blocked until user approves Stage 1 & CI passes |
+| **Neon PostgreSQL account + pooled `DATABASE_URL` in `.env.local`** | **⏳ Not Done** | Needed next for **Stage 2** (`aws-ap-southeast-1` Singapore) |
+| **Firebase CLI sign-in (`npx -y firebase-tools@latest login`)** | **⏳ Not Done** | Needed for **Stage 3** (Auth) & **Stage 4** (Storage) |
+| **Razorpay account (Test Mode) & Trust Live KYC** | **⏳ Not Done** | Test Mode needed **Stage 7**; Live KYC under Trust PAN/bank in parallel for **Stage 10** |
+| **Resend account & temple domain DNS verification** | **⏳ Not Done** | Needed **Stage 8** (verify real domain on Trust Resend account in **Stage 10**) |
+| **Domain Registrar check & DNS/MX backup** | **⏳ Not Done** | Needed **Stage 10** cutover |
+| **Temple `<TBD — Day 0>` content inputs (name, city, PIN, GPS, 80G/FCRA, photos, timings)** | **⏳ Not Done** | Needed before real content/SEO/donations go live |
+
+*(Minor local notes: local Node is `v26.12.1` vs `.nvmrc` `22`; `eslint@9.39.5` logged deprecation notice — kept for `eslint-config-next@16.5.3` plugin compatibility; npm 11 warned `esbuild@0.28.2` postinstall script not approved yet — `tsx` still passes cleanly.)*
 
 ---
 
@@ -252,15 +289,16 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 - `.github/workflows/backup-db.yml` (daily encrypted `pg_dump` → private Firebase Storage `backups/db-YYYY-MM-DD.sql.gz.enc` with 60-day GCS lifecycle rule!)
 - `docs/TRUSTEE_RUNBOOK.md` (plain-English 2-page guide: 6-account map, 7 emergencies, Form 10BD + annual ex-trustee review, card/domain renewal calendar, offline `PAN_ENCRYPTION_KEY`/`BACKUP_ENCRYPTION_KEY` locations, maintenance boundary)
 
-#### Cutover & Handover Execution
+#### Cutover & Handover Execution *(Fresh Trust-Owned Production Accounts — Blueprint Section 8.1)*
+0. **Clean Prod Account Provisioning (under trust master email, 2FA ON):** Transfer GitHub repo to trust org (reconnect App Hosting right after!); create **fresh Prod Firebase** project (trust billing card + alerts), **fresh Prod Neon DB** (`aws-ap-southeast-1`, run `drizzle-kit migrate` — start receipts cleanly at `SSB-2026-27-0001`!), and **fresh Prod Resend** (verify real domain `SPF`/`DKIM`/`DMARC`). **Never copy dev test bookings/donations/users into prod!**
 1. Deploy Firebase App Hosting (`asia-southeast1`), deploy `storage.rules` + **prod `storage.cors.json`** (`us-central1`), apply **60-day GCS lifecycle rule on `backups/`** (`gcloud storage buckets update --lifecycle-file`), configure Cloud Billing alerts (**₹250 / ₹500 / ₹1,000**), restrict Browser Firebase API key by HTTP referrers.
 2. Run **1 actual restore drill** from the encrypted `pg_dump` backup into a temporary Neon branch (verify row counts + PAN decrypt!).
 3. Configure uptime monitor on **shallow `/api/health`** (5 min, alerts human email/SMS) — confirm Neon scales to zero!
 4. Run **Playwright E2E (`npx playwright install chromium`) + WhatsApp in-app browser + real Android 4G** pass; test **App Hosting rollback** to previous rollout once.
 5. Lower DNS TTL 24h prior → attach custom domain → **preserve ALL `MX`/`SPF`/`DKIM`/`DMARC` records** → verify SSL + `301` `www`/apex → **decommission/`301` any old preview URL** (e.g., `saibabatemple.netlify.app`).
-6. Switch Razorpay to **LIVE keys** (after KYC approval) + register live webhook URL/secret → execute **₹1/₹10 real live donation + seva booking** → confirm settlement, PDF receipt email, CSV match, and test **1 refund**.
+6. Switch Razorpay to **LIVE keys** (from trust's approved KYC account only — never personal PAN!) + register live webhook URL/secret → execute **₹1/₹10 real live donation + seva booking** → confirm settlement, PDF receipt email, CSV match, and test **1 refund**.
 7. Verify **Google Search Console** + **Google Business Profile** (exact NAP match) under trust's master Google account.
-8. Provision **2 independent trustee `super_admin` accounts (MFA ON)** → live training → hand over Runbook + offline backup copy → **remove all developer IAM/GitHub/admin accounts & rotate secrets**.
+8. Provision **2 independent trustee `super_admin` accounts (MFA ON)** → live training → hand over Runbook + offline backup copy → **remove all developer IAM/GitHub/admin accounts & rotate secrets** *(do not discard `PAN_ENCRYPTION_KEY` without re-encrypting existing PAN rows!)*.
 
 ---
 

@@ -85,4 +85,5 @@ Always follow these rules in every session inside this workspace:
 - Email: **Resend** (`SPF`/`DKIM`/`DMARC`).
 - Timezone: Always **`Asia/Kolkata` (IST)**; Financial Year receipts **`SSB-2026-27-0001`**.
 - Never silently fall back to fake/sample timings on production DB errors; never invent unconfirmed client data (`<TBD — Day 0>`).
+- **Account ownership & handover:** Developer personal accounts may be used strictly as **Dev/Sandbox (Stages 1–9)** with **Razorpay Test Mode (`rzp_test_*`) ONLY**. Live production (Firebase, Neon, Resend, Domain, and **non-transferable live Razorpay KYC**) MUST be created fresh under the **Temple Trust's master email / legal entity** in Stage 10 (see `docs/END_TO_END_PRODUCTION_BLUEPRINT.md` Section 8.1).
 - Shell note: This environment uses **Windows PowerShell 5.1** — always give PowerShell-friendly commands (`;`, never `&&` or bash-only flags).

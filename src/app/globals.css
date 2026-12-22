@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+/* Verified WCAG 2.1 AA base palette tokens (minimum 4.5:1 text contrast). */
+:root {
+  --ink: #2b1f18;         /* > 13:1 on --paper */
+  --muted: #5e5146;       /* > 6.5:1 on --warm */
+  --paper: #fffdf8;
+  --warm: #f9f3e8;
+  --line: #e6d9c6;
+  --wine: #641f25;
+  --wine-deep: #421318;
+  --orange: #b8561d;      /* darkened slightly for AA white text contrast */
+  --gold-text: #855d23;   /* > 5.4:1 on --paper */
+  --note: #63503d;        /* > 6.2:1 on --warm */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 3px solid #855d23;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
