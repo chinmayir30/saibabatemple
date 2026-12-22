@@ -30,7 +30,8 @@ export function getPool(): Pool {
     connectionString: DATABASE_URL,
     max: 5,
     idleTimeoutMillis: 30_000,
-    connectionTimeoutMillis: 10_000,
+    // Allow extra headroom for Neon serverless compute wake-up after idle suspend.
+    connectionTimeoutMillis: 20_000,
     ssl: isLocal ? false : { rejectUnauthorized: true },
   });
 

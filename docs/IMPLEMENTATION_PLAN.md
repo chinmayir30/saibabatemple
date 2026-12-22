@@ -167,8 +167,8 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 | Protected deep readiness route (`src/app/api/ready/route.ts`) | **✅ Done** | Verified live: unset token → `503`, wrong token → `401`, valid Bearer token → `200` + `SELECT 1` + `no-store` |
 | Integration test suite (`tests/integration/db.test.ts`) | **✅ Done** | 3/3 pass on live Neon: 23 tables, negative `CHECK`s, `UNIQUE`/`RESTRICT`, **concurrent `SELECT ... FOR UPDATE` race test** (1 winner of 2), zero leftover test rows |
 | `typecheck`, `lint`, `test`, `build` | **✅ Done** | `typecheck` `0`, `lint` `0` (**0 errors, 0 warnings**), unit tests `11/11`, `test:db` `3/3`, `next build` `0` |
-| **User manual verification & "Stage 2 passed" approval** | **⏳ Not Done** | Waiting for user to verify Neon tables & `/api/ready` checks |
-| **PR #2 CI green & squash-merge `stage/02-database` → `main`** | **⏳ Not Done** | PR to be opened; merge blocked until user approves |
+| **User manual verification & "Stage 2 passed" approval** | **✅ Done** | Approved 2026-12-22 |
+| **PR #2 CI green & squash-merge `stage/02-database` → `main`** | **✅ Done** | CI `verify` passed (34s, run `51085945013`); squash-merged (`2661b7c`), remote & local branch deleted |
 | **Fresh trust-owned Neon Prod DB + `sslmode=verify-full` + daily `pg_dump` v18 backup** | **⏳ Not Done** | Scheduled for **Stage 10** (dev Neon free tier has only 6h restore history!) |
 | **Revoke temporary Neon MCP key (`3670229`) after dev/if unneeded** | **⏳ Not Done** | `neon api-keys revoke 3670229` (account-wide R/W key minted by `neon init`) |
 | **Domain repositories (`content`, `media`, `admin`, `sevas`, `payments`)** | **⏳ Not Done** | Added per-stage in **Stages 4–8** |
@@ -193,6 +193,26 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 - `tests/integration/auth.test.mjs`
 
 **Stage 3 Gate:** Unauth `/api/admin/*` → `401`; wrong role → `403`; wrong/missing `Origin` → `403`; `__session` cookie flags verified in DevTools; logout revokes token (copied old cookie immediately returns `401`); disabled admin blocked; concurrent two-admin demotion blocked by `SELECT ... FOR UPDATE`; `/admin` outputs `noindex`; security headers verified.
+
+#### Stage 3 Status Tracker — Done vs. Not Implemented *(updated 2026-12-22, branch `stage/03-auth-security`)*
+
+| Item | Status | Notes |
+|---|---|---|
+| Dev Firebase project (`saibabatemple-dev`) & local Admin SDK key wired | **✅ Done** | Key file moved into repo root (gitignored); `FIREBASE_PROJECT_ID`/`CLIENT_EMAIL`/`PRIVATE_KEY` set in `.env.local` (values hidden) |
+| Installed `firebase@13.5.1` & `firebase-admin@14.7.0` | **✅ Done** | Clean install (+196 pkgs); 4 moderate transitive npm audit advisories noted honestly |
+| Auth libs (`src/lib/auth/`: `types`, `origin`, `firebase-admin`, `firebase-client`, `session`) | **✅ Done** | `__session` cookie, `browserSessionPersistence`, `auth_time <= 300s`, `verifySessionCookie(true)`, Postgres `active` check, `revokeRefreshTokens()` |
+| Admin repository + last-admin lock (`src/lib/repositories/admins.ts`) | **✅ Done** | Postgres-first upsert + `audit_logs` + `SELECT ... FOR UPDATE` preventing concurrent removal of last active `super_admin` |
+| Next.js 16 `src/proxy.ts` redirect hint | **✅ Done** | Redirects `/admin` without `__session` → `/admin/login` (`307`); real auth remains server-side |
+| API routes (`/api/config`, `/api/session` GET/POST/DELETE) | **✅ Done** | Strict `Origin` CSRF guard (`403`), `no-store`, revokes refresh tokens & clears `__session` on `DELETE` |
+| Admin UI shell (`/admin/layout.tsx`, `/admin/login`, `/admin`, sign-out) | **✅ Done** | `robots: noindex, nofollow`, WCAG AA form, password-reset button, MFA notice |
+| CLI bootstrap (`scripts/bootstrap-admin.ts` + `npm run admin:bootstrap`) | **✅ Done** | Refuses without `--email` + `--confirm`; writes Postgres FIRST then Firebase Custom Claims |
+| Full CSP / HSTS / Permissions-Policy / `X-Robots-Tag` + `apphosting.yaml` | **✅ Done** | `src/lib/security/headers.ts` + `next.config.ts` (`allowedOrigins`, Firebase + Razorpay + `blob:`); `apphosting.yaml` marks all secrets `[RUNTIME]` |
+| Automated + live smoke verification | **✅ Done** | `typecheck` `0`, `lint` `0` (0 warnings), unit `16/16`, live `test:auth` `2/2` (incl. `FOR UPDATE` race), `build` `0`, 10/10 HTTP smoke checks |
+| **3 public Firebase Web App lines in `.env.local` (`STORAGE_BUCKET`, `WEB_API_KEY`, `WEB_AUTH_DOMAIN`, `WEB_APP_ID`)** | **⏳ Not Done** | Paste directly into `.env.local` from Firebase Console → `saibabatemple-web-dev` (needed for `/api/config` & browser login test) |
+| **Bootstrap first `super_admin` & manual browser sign-in/logout test** | **⏳ Not Done** | Run `npm run admin:bootstrap -- --email <your-email> --confirm` once the 3 web lines are saved |
+| **User manual verification, PR #3 CI green & approval to merge** | **⏳ Not Done** | Blocked until user tests `/admin/login` + approves Stage 3 |
+| **MFA (TOTP/SMS) enforcement on `super_admin`** | **⏳ Not Done** | Firebase Auth MFA requires Identity Platform (Blaze plan) — enable in Stage 10 Trust-owned prod project |
+| **Firebase Storage (`storage.rules`, `storage.cors.json`, WebP upload)** | **⏳ Not Done** | Next stage — **Stage 4 (`stage/04-storage-media`)** |
 
 ---
 

@@ -1,6 +1,6 @@
 # Firebase App Hosting configuration (asia-southeast1 Singapore)
-# Stage 1 skeleton — Secret Manager references will be attached in Stages 2–10
-# with availability: [RUNTIME] so secrets are never baked into build output.
+# All secrets MUST use availability: [RUNTIME] so they are NEVER baked into BUILD output.
+# Production Secret Manager bindings are created fresh in Stage 10 under the Trust's GCP project.
 
 runConfig:
   minInstances: 0
@@ -13,4 +13,47 @@ env:
     value: production
     availability:
       - RUNTIME
-  # APP_ORIGIN will be set to the verified canonical HTTPS domain in Stage 10.
+
+  # Attach in Stage 10 (non-secret values set directly; secrets via Secret Manager):
+  # - variable: APP_ORIGIN
+  #   value: https://<verified-temple-domain>
+  #   availability: [RUNTIME]
+  # - variable: DATABASE_URL
+  #   secret: DATABASE_URL
+  #   availability: [RUNTIME]
+  # - variable: READY_CHECK_TOKEN
+  #   secret: READY_CHECK_TOKEN
+  #   availability: [RUNTIME]
+  # - variable: FIREBASE_PROJECT_ID
+  #   value: <trust-prod-project-id>
+  #   availability: [RUNTIME]
+  # - variable: FIREBASE_STORAGE_BUCKET
+  #   value: <trust-prod-bucket>
+  #   availability: [RUNTIME]
+  # - variable: FIREBASE_WEB_API_KEY
+  #   value: <referrer-restricted-web-api-key>
+  #   availability: [RUNTIME]
+  # - variable: FIREBASE_WEB_AUTH_DOMAIN
+  #   value: <trust-prod-auth-domain>
+  #   availability: [RUNTIME]
+  # - variable: FIREBASE_WEB_APP_ID
+  #   value: <trust-prod-app-id>
+  #   availability: [RUNTIME]
+  # - variable: RAZORPAY_KEY_ID
+  #   value: <rzp_live_key_id>
+  #   availability: [RUNTIME]
+  # - variable: RAZORPAY_KEY_SECRET
+  #   secret: RAZORPAY_KEY_SECRET
+  #   availability: [RUNTIME]
+  # - variable: RAZORPAY_WEBHOOK_SECRET
+  #   secret: RAZORPAY_WEBHOOK_SECRET
+  #   availability: [RUNTIME]
+  # - variable: PAN_ENCRYPTION_KEY
+  #   secret: PAN_ENCRYPTION_KEY
+  #   availability: [RUNTIME]
+  # - variable: RESEND_API_KEY
+  #   secret: RESEND_API_KEY
+  #   availability: [RUNTIME]
+  # - variable: EMAIL_FROM
+  #   value: <verified-sender-address>
+  #   availability: [RUNTIME]
