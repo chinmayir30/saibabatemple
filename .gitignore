@@ -33,3 +33,4 @@ Thumbs.db
 
 # Local reference PDF (kept on disk, excluded from repo bloat)
 Temple_Project_Overview.pdf
+.neon

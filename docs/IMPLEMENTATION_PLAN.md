@@ -119,18 +119,16 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 
 | Item | Status | Notes |
 |---|---|---|
-| Local Git (`main` + `stage/01-foundation`) & `.gitignore` | **✅ Done** | `main` (`7d423de`), `stage/01-foundation` (`555d6d9`, `240e1d4`); `.env*`, keys & PDF ignored |
+| Local Git (`main` + `stage/01-foundation`) & `.gitignore` | **✅ Done** | Merged via PR #1 (`c09fde8`); `.env*`, keys & PDF ignored |
 | Next.js 16 + React 19 + TS strict + Tailwind v4 + Zod + ESLint | **✅ Done** | `next@16.5.3`, `zod@4.6.7`, `typescript@~5.9.3`, `eslint@9.39.5` (366 pkgs, 0 peer errors) |
-| Config files (`.nvmrc`, `.env.example`, `tsconfig`, `next.config`, `apphosting.yaml`, `ci.yml`) | **✅ Done** | `images: { unoptimized: true }`, baseline security headers, CI workflow ready |
+| Config files (`.nvmrc`, `.env.example`, `tsconfig`, `next.config`, `apphosting.yaml`, `ci.yml`) | **✅ Done** | `images: { unoptimized: true }`, baseline security headers, CI workflow green on Node 22 |
 | Core helpers (`env.ts`, `date.ts`, `sanitize.ts`, `api-client.ts`, `instrumentation.ts`) | **✅ Done** | IST + FY `SSB-2026-27-0001`, fail-fast `APP_ORIGIN`/`rzp_live_`, HTML 502-safe fetch |
 | Error boundaries & `/api/health` (`error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx`) | **✅ Done** | Zero fake temple timings; shallow `/api/health` makes zero DB calls |
 | Automated tests (`typecheck`, `lint`, `test`, `build`) + live smoke checks | **✅ Done** | 11/11 unit tests (`tests/unit/foundation.test.ts` via `tsx --test`), `/api/health` `200`, `/does-not-exist` `404`, negative boot guards pass |
 | Plugins installed (`Firebase`, `GitHub`) | **✅ Done** | `firebase-tools@16.0.1` installed; `gh@2.97.0` logged in as `chinmayir30` |
-| **User manual verification & "Stage 1 passed" approval** | **⏳ Not Done** | Waiting for user to run Section 4 checks |
-| **GitHub remote repo created, `stage/01-foundation` pushed, PR & CI green** | **⏳ Not Done** | No remote repo URL yet — waiting for repo name |
-| **Squash & merge `stage/01-foundation` → `main`** | **⏳ Not Done** | Blocked until user approves Stage 1 & CI passes |
-| **Neon PostgreSQL account + pooled `DATABASE_URL` in `.env.local`** | **⏳ Not Done** | Needed next for **Stage 2** (`aws-ap-southeast-1` Singapore) |
-| **Firebase CLI sign-in (`npx -y firebase-tools@latest login`)** | **⏳ Not Done** | Needed for **Stage 3** (Auth) & **Stage 4** (Storage) |
+| **GitHub remote repo created, `stage/01-foundation` pushed, PR #1 CI green & merged** | **✅ Done** | `https://github.com/chinmayir30/saibabatemple/pull/1` squash-merged (`c09fde8`), CI run `51076476823` passed in 23s |
+| **Neon PostgreSQL account + pooled `DATABASE_URL` in `.env.local`** | **✅ Done** | Project `spring-sea-70661387` (`aws-ap-southeast-1`, PG `18.7`, Dev/Sandbox) connected in Stage 2 |
+| **Firebase CLI sign-in (`npx -y firebase-tools@latest login`)** | **⏳ Not Done** | Needed next for **Stage 3** (Auth) & **Stage 4** (Storage) |
 | **Razorpay account (Test Mode) & Trust Live KYC** | **⏳ Not Done** | Test Mode needed **Stage 7**; Live KYC under Trust PAN/bank in parallel for **Stage 10** |
 | **Resend account & temple domain DNS verification** | **⏳ Not Done** | Needed **Stage 8** (verify real domain on Trust Resend account in **Stage 10**) |
 | **Domain Registrar check & DNS/MX backup** | **⏳ Not Done** | Needed **Stage 10** cutover |
@@ -155,6 +153,26 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 - `tests/integration/db.test.mjs` (real Postgres/Neon branch tests: FK, `UNIQUE`, `CHECK`, `SELECT ... FOR UPDATE` concurrency check, idempotent double-migration)
 
 **Stage 2 Gate:** All 23 tables visible in Neon console; `drizzle-kit migrate` runs cleanly twice; interactive `SELECT ... FOR UPDATE` transaction verified (proving we are NOT on `neon-http`); negative constraint tests fail as expected; `/api/ready` rejects missing token (`401`) and passes with valid token (`200`).
+
+#### Stage 2 Status Tracker — Done vs. Not Implemented *(updated 2026-12-22, branch `stage/02-database`)*
+
+| Item | Status | Notes |
+|---|---|---|
+| Neon Dev/Sandbox project linked (`aws-ap-southeast-1`, PG `18.7`) | **✅ Done** | Project `spring-sea-70661387` (`free_v3`); `.neon` & `.env.local` gitignored; `neon.ts` config added |
+| Drizzle ORM + `pg` Pool singleton (`src/lib/db/`) | **✅ Done** | `drizzle-orm@0.45.4`, `pg@8.23.1`, `max: 5`, SSL, `pool.on("error")` — **NOT `neon-http`** |
+| Complete 23-table schema (`src/lib/db/schema.ts`, `types.ts`) | **✅ Done** | 13 CMS/Admin + 10 Seva/Donation/Payment tables w/ `CHECK`, `UNIQUE`, `ON DELETE RESTRICT`, composite indexes |
+| Committed SQL migration (`drizzle/0000_lethal_sebastian_shaw.sql`) | **✅ Done** | Reviewed line-by-line; applied **twice** to Neon (`EXIT=0` both times — idempotent!) |
+| Repository boundary (`src/lib/repositories/index.ts`) | **✅ Done** | Single import boundary for Drizzle/DB (domain repositories added in Stages 4–8) |
+| Opt-in idempotent seed script (`scripts/seed-initial-content.ts`) | **✅ Done** | Refused without `--confirm` (`EXIT=1`); ran twice with `--confirm` (`EXIT=0`), `is_published=false`, FY `2026-27` counter initialized, zero fake contact data |
+| Protected deep readiness route (`src/app/api/ready/route.ts`) | **✅ Done** | Verified live: unset token → `503`, wrong token → `401`, valid Bearer token → `200` + `SELECT 1` + `no-store` |
+| Integration test suite (`tests/integration/db.test.ts`) | **✅ Done** | 3/3 pass on live Neon: 23 tables, negative `CHECK`s, `UNIQUE`/`RESTRICT`, **concurrent `SELECT ... FOR UPDATE` race test** (1 winner of 2), zero leftover test rows |
+| `typecheck`, `lint`, `test`, `build` | **✅ Done** | `typecheck` `0`, `lint` `0` (**0 errors, 0 warnings**), unit tests `11/11`, `test:db` `3/3`, `next build` `0` |
+| **User manual verification & "Stage 2 passed" approval** | **⏳ Not Done** | Waiting for user to verify Neon tables & `/api/ready` checks |
+| **PR #2 CI green & squash-merge `stage/02-database` → `main`** | **⏳ Not Done** | PR to be opened; merge blocked until user approves |
+| **Fresh trust-owned Neon Prod DB + `sslmode=verify-full` + daily `pg_dump` v18 backup** | **⏳ Not Done** | Scheduled for **Stage 10** (dev Neon free tier has only 6h restore history!) |
+| **Revoke temporary Neon MCP key (`3670229`) after dev/if unneeded** | **⏳ Not Done** | `neon api-keys revoke 3670229` (account-wide R/W key minted by `neon init`) |
+| **Domain repositories (`content`, `media`, `admin`, `sevas`, `payments`)** | **⏳ Not Done** | Added per-stage in **Stages 4–8** |
+| **Firebase Auth / `__session` / `proxy.ts` / CSP / HSTS** | **⏳ Not Done** | Next stage — **Stage 3 (`stage/03-auth-security`)** |
 
 ---
 
