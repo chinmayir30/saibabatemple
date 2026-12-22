@@ -1,0 +1,16 @@
+# Firebase App Hosting configuration (asia-southeast1 Singapore)
+# Stage 1 skeleton — Secret Manager references will be attached in Stages 2–10
+# with availability: [RUNTIME] so secrets are never baked into build output.
+
+runConfig:
+  minInstances: 0
+  maxInstances: 2
+  cpu: 1
+  memoryMiB: 512
+
+env:
+  - variable: APP_ENV
+    value: production
+    availability:
+      - RUNTIME
+  # APP_ORIGIN will be set to the verified canonical HTTPS domain in Stage 10.
