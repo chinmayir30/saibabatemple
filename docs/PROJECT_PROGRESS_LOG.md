@@ -3,10 +3,10 @@
 > Live record of **everything done, currently in progress, blocked, and decided**. Updated at the end of every stage (and whenever an architecture decision or key document changes) so any new session or teammate can pick up instantly without losing context.
 
 ## Current Status Snapshot
-- **Current Stage:** **Stage 1 Complete — Awaiting User Gate Approval** (`branch: stage/01-foundation`)
-- **Last Completed Milestone:** Next.js 16 + React 19 + TS strict + Tailwind v4 + ESLint + Zod core helpers (`env.ts`, `date.ts`, `sanitize.ts`, `api-client.ts`) + `instrumentation.ts` + error/loading/404 pages + `/api/health` + CI workflow + 11 unit tests + live/negative boot smoke tests all passing.
-- **Git Status:** Local Git initialized on `main` (`7d423de`); Stage 1 committed on branch `stage/01-foundation` (no remote pushed yet — awaiting GitHub repo URL).
-- **Next Action:** User tests Stage 1 locally → approves **"Stage 1 passed — proceed to Stage 2"** (+ shares Neon pooled `DATABASE_URL` or local Postgres setup for Stage 2, and answers remaining `<TBD — Day 0>` items when ready).
+- **Current Stage:** **Stage 2 Complete — Awaiting User Gate Approval** (`branch: stage/02-database`)
+- **Last Completed Milestone:** Neon PostgreSQL `18.7` (`aws-ap-southeast-1`, Dev/Sandbox `spring-sea-70661387`) connected via `pg` `Pool` + Drizzle ORM (`0.45.4`) — **NOT `neon-http`**; 23-table schema & committed SQL migration (`drizzle/0000_lethal_sebastian_shaw.sql`) applied idempotently (2/2 runs); opt-in `db:seed` verified; `/api/ready` verified (`503`/`401`/`200`); `test:db` 3/3 pass including concurrent `SELECT ... FOR UPDATE` race test; `typecheck`/`lint` (0 warnings)/`test` (11/11)/`build` all green.
+- **Git Status:** Stage 1 squash-merged to `main` via PR #1 (`c09fde8`); Stage 2 on `stage/02-database` (pushing & opening PR #2).
+- **Next Action:** User verifies Neon console tables + `/api/ready` → approves **"Stage 2 passed — proceed to Stage 3"** (+ signs into Firebase CLI `npx -y firebase-tools@latest login` for Stage 3 Auth).
 
 ---
 
@@ -15,8 +15,8 @@
 | Stage | Name | Branch | Status | Approved Date | Notes |
 |---|---|---|---|---|---|
 | **Stage 0** | External Prep & `<TBD — Day 0>` Inputs | — | Pending (User/Trust) | — | 6 trust accounts, DNS/MX backup, Razorpay KYC, content/photos |
-| **Stage 1** | Project Scaffold, Shared Core & CI | `stage/01-foundation` | **Awaiting approval** | — | All automated + negative boot smoke tests passed; ready for user verification |
-| **Stage 2** | Database & ORM (`Neon` + `Drizzle` `pg` Pool) | `stage/02-database` | Not started | — | 23 tables |
+| **Stage 1** | Project Scaffold, Shared Core & CI | `stage/01-foundation` | **Merged (`c09fde8`)** | 2026-12-22 | PR #1 squash-merged; GitHub Actions CI green on Node 22 (`run 51076476823`) |
+| **Stage 2** | Database & ORM (`Neon` + `Drizzle` `pg` Pool) | `stage/02-database` | **Awaiting approval** | — | 23 tables live on Neon PG `18.7`; double-migrate, seed, `/api/ready`, `SELECT ... FOR UPDATE` race test passed |
 | **Stage 3** | Auth & Security Layer (`Firebase Auth` + `__session`) | `stage/03-auth-security` | Not started | — | `browserSessionPersistence`, `revokeRefreshTokens`, CSP/HSTS |
 | **Stage 4** | Image Storage & Upload Pipeline (`Firebase Storage`) | `stage/04-storage-media` | Not started | — | `us-central1`, `storage.rules`, `storage.cors.json`, WebP |
 | **Stage 5** | Public Website, Design System & Legal Pages | `stage/05-public-site` | Not started | — | WCAG 2.1 AA, `/privacy`, `/terms`, `/refund-policy` |
@@ -56,6 +56,15 @@
   - Installed **Firebase** (`firebase-tools@16.0.1`) and **GitHub** (`gh@2.97.0`) plugins.
   - Verified GitHub connected as `chinmayir30` (`repo`, `workflow`, `read:org`, `gist`). Firebase CLI login pending interactive sign-in (`npx -y firebase-tools@latest login`).
   - Documented full **Dev Sandbox vs. Trust-Owned Production Handover Policy** (Blueprint Section 8.1, Implementation Plan Stage 0 & Stage 10, `AGENTS.md`): developer personal accounts OK strictly for Dev/Sandbox (Stages 1–9) and Razorpay **Test Mode ONLY**; Stage 10 creates fresh Prod accounts under trust master email, transfers GitHub repo, and uses trust's legal entity for live Razorpay KYC.
+- **Stage 2 (`stage/02-database`) built & verified against live Neon PostgreSQL `18.7` (`aws-ap-southeast-1`):**
+  - Linked Neon Dev/Sandbox project `spring-sea-70661387` (`org-rapid-credit-91500872`, `free_v3`, 1 GB, 6h restore window). `.neon` and `.env.local` stay gitignored; `neon.ts` policy committed.
+  - Note: `neon init` minted an account-wide read/write Neon MCP API key (`neon-cli-mcp-20261222T142848Z-985b`, id **`3670229`**) stored in global `mcp_config.json` — **revoke with `neon api-keys revoke 3670229` when no longer needed / before handover**.
+  - Installed `drizzle-orm@0.45.4`, `pg@8.23.1`, `@neon/config@^1.18.2`, `@neon/env@^2.1.31`, devDeps `drizzle-kit@0.31.11`, `@types/pg@8.23.1`, `dotenv@18.0.10`.
+  - Built `src/lib/db/types.ts`, `src/lib/db/schema.ts` (**all 23 tables**, `CHECK`, `UNIQUE`, `ON DELETE RESTRICT`, composite indexes), `src/lib/db/index.ts` (single `pg` `Pool` singleton, `max: 5`, SSL, `pool.on("error")`), `src/lib/repositories/index.ts`, `drizzle.config.ts` (prefers `DATABASE_URL_UNPOOLED`), `src/app/api/ready/route.ts` (Bearer token `timingSafeEqual` + `SELECT 1`), `scripts/seed-initial-content.ts` (opt-in `--confirm`, idempotent, zero fake contact data), and `tests/integration/db.test.ts`.
+  - Generated and line-by-line audited `drizzle/0000_lethal_sebastian_shaw.sql` (23 tables, 11 `ON DELETE restrict` FKs, zero drops).
+  - Verified: `db:migrate` ran cleanly **twice** (`EXIT=0` both times); `db:seed` refused without `--confirm` (`EXIT=1`) and ran **twice** with `--confirm` (`EXIT=0`, `site_settings.is_published = false`, `receipt_counters` FY `2026-27` = `0`); `npm run typecheck` (`0`), `npm run lint` (**0 errors, 0 warnings** after switching script output to `process.stdout.write`), `npm test` (`11/11`), `npm run test:db` (`3/3` incl. concurrent `SELECT ... FOR UPDATE` race test leaving 0 leftover rows), `npm run build` (`0`), and live `/api/ready` smoke test (`503` unset / `401` wrong token / `200` valid token + `SELECT 1` + `no-store` + `nosniff`).
+  - Minor non-blocking warnings noted: `pg-connection-string` warned `sslmode=require` will adopt libpq semantics in `pg@9` (explicitly use `sslmode=verify-full` in Stage 10 prod secrets); **PG `18.7`** confirmed (use **`pg_dump` v18** in Stage 10 backups!).
+  - *CI note:* GitHub Actions `verify` runs `tests/unit/*.test.ts` (no `DATABASE_URL` secret in CI); `tests/integration/db.test.ts` runs locally/against dedicated Neon dev branch.
 
 ---
 
