@@ -115,21 +115,28 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 
 **Stage 1 Gate:** `npm run typecheck; npm run lint; npm test; npm run build` pass; negative checks pass (missing `APP_ORIGIN` in prod throws; `rzp_live_` in preview throws; `javascript:` Maps URL rejected; Mar 31 vs Apr 1 FY boundary exact); `/api/health` returns `200`; `git status` & `git diff --stat` clean; PR review & approval.
 
-> [!NOTE]
-> **Stage 1 Status — Done vs. Not Done Yet *(updated 2026-12-22, branch `stage/01-foundation`, commit `555d6d9`)*:**
-> - **✅ Done:**
->   - Local Git initialized on `main` (`7d423de`) + Stage 1 branch `stage/01-foundation` (`555d6d9`); `.gitignore` protects `.env*`, service keys, and excludes `Temple_Project_Overview.pdf` from Git (kept on disk).
->   - Installed `next@16.5.3`, `react@^19.3.1`, `zod@^4.6.7`, `tailwindcss@^4.3.5`, `eslint@^9.0.0`, `eslint-config-next@16.5.3`, `tsx@^4.23.16`, `typescript@~5.9.3`.
->   - Created `.nvmrc`, `.env.example`, `tsconfig.json` (`strict: true`), `eslint.config.mjs`, `postcss.config.mjs`, `next.config.ts`, `apphosting.yaml` skeleton, `.github/workflows/ci.yml`.
->   - Created canonical helpers `src/lib/env.ts`, `src/lib/date.ts` (IST + FY `SSB-2026-27-0001`), `src/lib/sanitize.ts`, `src/lib/api-client.ts`, `src/instrumentation.ts`.
->   - Created `src/app/layout.tsx`, `globals.css` (WCAG AA tokens), `page.tsx`, `error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx`, `/api/health`, and `tests/unit/foundation.test.ts` (note: `.ts` via `tsx --test` instead of `.mjs`).
->   - Verified: `typecheck` (0), `lint` (0), `test` (11/11 pass), `build` (0), live `/api/health` (`200` + headers + `no-store`), `/does-not-exist` (`404`), negative boot checks (`APP_ORIGIN` missing in prod + `rzp_live_` in preview).
->   - Plugins installed: **Firebase** (`firebase-tools@16.0.1`) & **GitHub** (`gh@2.97.0`, logged in as `chinmayir30`).
-> - **⏳ Not Done Yet (Pending Before Merging Stage 1 / Starting Stage 2):**
->   - Manual user check & explicit **"Stage 1 passed"** approval.
->   - Creating/linking the **GitHub remote repo**, pushing `stage/01-foundation`, opening PR, verifying **GitHub Actions CI** runs green, and squash-merging to `main`.
->   - **Stage 0 account items not done yet:** Firebase CLI login (`npx -y firebase-tools@latest login`), Neon DB creation (`aws-ap-southeast-1` pooled `DATABASE_URL` in `.env.local`), Razorpay account/KYC, Resend account, Domain Registrar check, and `<TBD — Day 0>` temple identity/content inputs.
->   - Minor notes to keep in mind: local Node is `v26.12.1` (target `.nvmrc` = `22`), `eslint@9.39.5` logged a deprecation notice (kept for `eslint-config-next@16.5.3`), npm 11 warned `esbuild@0.28.2` postinstall script isn't approved yet (`tsx` still works).
+#### Stage 1 Status Tracker — Done vs. Not Implemented *(updated 2026-12-22, branch `stage/01-foundation`)*
+
+| Item | Status | Notes |
+|---|---|---|
+| Local Git (`main` + `stage/01-foundation`) & `.gitignore` | **✅ Done** | `main` (`7d423de`), `stage/01-foundation` (`555d6d9`, `240e1d4`); `.env*`, keys & PDF ignored |
+| Next.js 16 + React 19 + TS strict + Tailwind v4 + Zod + ESLint | **✅ Done** | `next@16.5.3`, `zod@4.6.7`, `typescript@~5.9.3`, `eslint@9.39.5` (366 pkgs, 0 peer errors) |
+| Config files (`.nvmrc`, `.env.example`, `tsconfig`, `next.config`, `apphosting.yaml`, `ci.yml`) | **✅ Done** | `images: { unoptimized: true }`, baseline security headers, CI workflow ready |
+| Core helpers (`env.ts`, `date.ts`, `sanitize.ts`, `api-client.ts`, `instrumentation.ts`) | **✅ Done** | IST + FY `SSB-2026-27-0001`, fail-fast `APP_ORIGIN`/`rzp_live_`, HTML 502-safe fetch |
+| Error boundaries & `/api/health` (`error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx`) | **✅ Done** | Zero fake temple timings; shallow `/api/health` makes zero DB calls |
+| Automated tests (`typecheck`, `lint`, `test`, `build`) + live smoke checks | **✅ Done** | 11/11 unit tests (`tests/unit/foundation.test.ts` via `tsx --test`), `/api/health` `200`, `/does-not-exist` `404`, negative boot guards pass |
+| Plugins installed (`Firebase`, `GitHub`) | **✅ Done** | `firebase-tools@16.0.1` installed; `gh@2.97.0` logged in as `chinmayir30` |
+| **User manual verification & "Stage 1 passed" approval** | **⏳ Not Done** | Waiting for user to run Section 4 checks |
+| **GitHub remote repo created, `stage/01-foundation` pushed, PR & CI green** | **⏳ Not Done** | No remote repo URL yet — waiting for repo name |
+| **Squash & merge `stage/01-foundation` → `main`** | **⏳ Not Done** | Blocked until user approves Stage 1 & CI passes |
+| **Neon PostgreSQL account + pooled `DATABASE_URL` in `.env.local`** | **⏳ Not Done** | Needed next for **Stage 2** (`aws-ap-southeast-1` Singapore) |
+| **Firebase CLI sign-in (`npx -y firebase-tools@latest login`)** | **⏳ Not Done** | Needed for **Stage 3** (Auth) & **Stage 4** (Storage) |
+| **Razorpay account (Test Mode) & Trust Live KYC** | **⏳ Not Done** | Test Mode needed **Stage 7**; Live KYC under Trust PAN/bank in parallel for **Stage 10** |
+| **Resend account & temple domain DNS verification** | **⏳ Not Done** | Needed **Stage 8** (verify real domain on Trust Resend account in **Stage 10**) |
+| **Domain Registrar check & DNS/MX backup** | **⏳ Not Done** | Needed **Stage 10** cutover |
+| **Temple `<TBD — Day 0>` content inputs (name, city, PIN, GPS, 80G/FCRA, photos, timings)** | **⏳ Not Done** | Needed before real content/SEO/donations go live |
+
+*(Minor local notes: local Node is `v26.12.1` vs `.nvmrc` `22`; `eslint@9.39.5` logged deprecation notice — kept for `eslint-config-next@16.5.3` plugin compatibility; npm 11 warned `esbuild@0.28.2` postinstall script not approved yet — `tsx` still passes cleanly.)*
 
 ---
 
