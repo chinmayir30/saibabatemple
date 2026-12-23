@@ -128,7 +128,7 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 | Plugins installed (`Firebase`, `GitHub`) | **✅ Done** | `firebase-tools@16.0.1` installed; `gh@2.97.0` logged in as `chinmayir30` |
 | **GitHub remote repo created, `stage/01-foundation` pushed, PR #1 CI green & merged** | **✅ Done** | `https://github.com/chinmayir30/saibabatemple/pull/1` squash-merged (`c09fde8`), CI run `51076476823` passed in 23s |
 | **Neon PostgreSQL account + pooled `DATABASE_URL` in `.env.local`** | **✅ Done** | Project `spring-sea-70661387` (`aws-ap-southeast-1`, PG `18.7`, Dev/Sandbox) connected in Stage 2 |
-| **Firebase CLI sign-in (`npx -y firebase-tools@latest login`)** | **⏳ Not Done** | Needed next for **Stage 3** (Auth) & **Stage 4** (Storage) |
+| **Firebase CLI sign-in (`npx -y firebase-tools@latest login`)** | **⚠️ Partial** | Logged in as `chinmayir30@gmail.com` — **needs `login --reauth` to the Gmail owning `saibabatemple-dev` before Stage 4 `storage.rules` deploy** |
 | **Razorpay account (Test Mode) & Trust Live KYC** | **⏳ Not Done** | Test Mode needed **Stage 7**; Live KYC under Trust PAN/bank in parallel for **Stage 10** |
 | **Resend account & temple domain DNS verification** | **⏳ Not Done** | Needed **Stage 8** (verify real domain on Trust Resend account in **Stage 10**) |
 | **Domain Registrar check & DNS/MX backup** | **⏳ Not Done** | Needed **Stage 10** cutover |
@@ -171,8 +171,8 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 | **PR #2 CI green & squash-merge `stage/02-database` → `main`** | **✅ Done** | CI `verify` passed (34s, run `51085945013`); squash-merged (`2661b7c`), remote & local branch deleted |
 | **Fresh trust-owned Neon Prod DB + `sslmode=verify-full` + daily `pg_dump` v18 backup** | **⏳ Not Done** | Scheduled for **Stage 10** (dev Neon free tier has only 6h restore history!) |
 | **Revoke temporary Neon MCP key (`3670229`) after dev/if unneeded** | **⏳ Not Done** | `neon api-keys revoke 3670229` (account-wide R/W key minted by `neon init`) |
-| **Domain repositories (`content`, `media`, `admin`, `sevas`, `payments`)** | **⏳ Not Done** | Added per-stage in **Stages 4–8** |
-| **Firebase Auth / `__session` / `proxy.ts` / CSP / HSTS** | **⏳ Not Done** | Next stage — **Stage 3 (`stage/03-auth-security`)** |
+| **Domain repositories (`content`, `media`, `admin`, `sevas`, `payments`)** | **⚠️ Partial** | `admins.ts` **✅ Done (Stage 3)**; `content`, `media`, `sevas`, `payments` added in **Stages 4–8** |
+| **Firebase Auth / `__session` / `proxy.ts` / CSP / HSTS** | **✅ Done** | Completed & live-verified in **Stage 3 (`stage/03-auth-security`, PR #3)** |
 
 ---
 
@@ -210,8 +210,10 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 | Automated + live smoke verification | **✅ Done** | `typecheck` `0`, `lint` `0` (0 warnings), unit `16/16`, live `test:auth` `2/2` (incl. `FOR UPDATE` race), `build` `0`, 10/10 HTTP smoke checks |
 | 4 public Firebase Web App values in `.env.local` (`STORAGE_BUCKET`, `WEB_API_KEY`, `WEB_AUTH_DOMAIN`, `WEB_APP_ID`) | **✅ Done** | Converted pasted JS snippet into exact `.env` format (no secrets printed); `GET /api/config` verified **`HTTP 200`** (`no-store`) |
 | Bootstrap first `super_admin` + live E2E session & revocation replay test | **✅ Done** | `chinmayir30@gmail.com` bootstrapped (`super_admin`, `active: true`, Custom Claims synced); verified `POST /api/session` (`__session`, `HttpOnly`, `SameSite=Lax`) → `GET /admin` (`200`) → `DELETE /api/session` (`revokeRefreshTokens`) → replay old cookie **`401`** on `/api/session` & redirect/zero data on `/admin` |
-| PR #3 CI green (`verify` on Node 22) | **✅ Done** | https://github.com/chinmayir30/saibabatemple/pull/3 — CI passed in **29s** (`run 51112211904`) |
-| **User approval & squash-merge PR #3 `stage/03-auth-security` → `main`** | **⏳ Not Done** | Only thing left in Stage 3 — waiting on your explicit `"Stage 3 passed — merge PR #3"` approval |
+| Live disabled-admin cookie-in-hand rejection test | **✅ Done** | Temp Firebase user + `content_editor` row → issued `__session` → `GET /api/session` **`200`** → flipped Postgres `active = false` → immediate `GET /api/session` **`401`** (`DIS_EXIT=0`; temp user & row deleted) |
+| PR #3 CI green (`verify` on Node 22) | **✅ Done** | https://github.com/chinmayir30/saibabatemple/pull/3 — CI passed in **39s** on `a85f6f6` (`run 51306815650`) |
+| **Real browser password sign-in & "Forgot password?" email click-through** | **⏳ Not Run (Optional manual check)** | Session flow proven via custom token + REST ID token; user password intentionally never shared with AI |
+| **User approval & squash-merge PR #3 `stage/03-auth-security` → `main`** | **⏳ Not Done** | Only merge gate left in Stage 3 — waiting on your explicit `"merge PR #3"` approval |
 | **MFA (TOTP/SMS) enforcement on `super_admin`** | **⏳ Not Done** | Firebase Auth MFA requires Identity Platform (Blaze plan) — enable in **Stage 10** Trust-owned prod project |
 | **Firebase Storage (`storage.rules`, `storage.cors.json`, WebP upload)** | **⏳ Not Done** | Next stage — **Stage 4 (`stage/04-storage-media`)** |
 

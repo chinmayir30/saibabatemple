@@ -75,7 +75,9 @@
   - Converted the 4 public Firebase Web App lines in `.env.local` into exact `.env` format (no secrets printed) and verified `GET /api/config` → `HTTP 200` (`no-store`).
   - Bootstrapped `chinmayir30@gmail.com` (`uid: zeO095omxkUmGWgWzszbaeIvUL42`) as `super_admin` (`active: true`) in Neon Postgres + Firebase Custom Claims (`{ role: "super_admin", active: true }`).
   - Ran live E2E session & revocation replay test (using Admin custom token → REST ID token; zero passwords touched): `POST /api/session` (`__session`, `HttpOnly`, `SameSite=Lax`) → `GET /api/session` (`200`) → `GET /admin` (`200` authenticated) → `DELETE /api/session` (`200`, `Max-Age=0`, `revokeRefreshTokens()`) → replay old `__session` on `/api/session` (`401` revoked) & `/admin` (`hasAuthText: false`, redirect to `/admin/login`).
-  - PR #3 (`https://github.com/chinmayir30/saibabatemple/pull/3`) CI `verify` green (29s on Node 22) — awaiting explicit user approval to squash-merge.
+  - PR #3 (`https://github.com/chinmayir30/saibabatemple/pull/3`) CI `verify` green (39s on `a85f6f6`, `run 51306815650`).
+  - Live **disabled-admin cookie-in-hand test** passed (`DIS_EXIT=0`): temp Firebase `content_editor` → issued `__session` → `GET /api/session` **`200`** → flipped Postgres `administrators.active = false` → immediate `GET /api/session` **`401`** (both temp row and Firebase user deleted). Synced stale Stage 1 & Stage 2 tracker rows in `docs/IMPLEMENTATION_PLAN.md`.
+  - Remaining honest `NOT RUN` notes: user browser password click-through on `/admin/login`, forgot-password email trigger, MFA (Stage 10 Blaze/Identity Platform), and `firebase-tools` CLI `login --reauth` to `saibabatemple-dev`'s owner Gmail (needed before Stage 4 `storage.rules` deploy).
 
 ---
 
