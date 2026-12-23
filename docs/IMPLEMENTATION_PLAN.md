@@ -194,7 +194,7 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 
 **Stage 3 Gate:** Unauth `/api/admin/*` → `401`; wrong role → `403`; wrong/missing `Origin` → `403`; `__session` cookie flags verified in DevTools; logout revokes token (copied old cookie immediately returns `401`); disabled admin blocked; concurrent two-admin demotion blocked by `SELECT ... FOR UPDATE`; `/admin` outputs `noindex`; security headers verified.
 
-#### Stage 3 Status Tracker — Done vs. Not Implemented *(updated 2026-12-22, branch `stage/03-auth-security`)*
+#### Stage 3 Status Tracker — Done vs. Not Implemented *(updated 2026-12-23, branch `stage/03-auth-security`)*
 
 | Item | Status | Notes |
 |---|---|---|
@@ -208,10 +208,11 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 | CLI bootstrap (`scripts/bootstrap-admin.ts` + `npm run admin:bootstrap`) | **✅ Done** | Refuses without `--email` + `--confirm`; writes Postgres FIRST then Firebase Custom Claims |
 | Full CSP / HSTS / Permissions-Policy / `X-Robots-Tag` + `apphosting.yaml` | **✅ Done** | `src/lib/security/headers.ts` + `next.config.ts` (`allowedOrigins`, Firebase + Razorpay + `blob:`); `apphosting.yaml` marks all secrets `[RUNTIME]` |
 | Automated + live smoke verification | **✅ Done** | `typecheck` `0`, `lint` `0` (0 warnings), unit `16/16`, live `test:auth` `2/2` (incl. `FOR UPDATE` race), `build` `0`, 10/10 HTTP smoke checks |
-| **3 public Firebase Web App lines in `.env.local` (`STORAGE_BUCKET`, `WEB_API_KEY`, `WEB_AUTH_DOMAIN`, `WEB_APP_ID`)** | **⏳ Not Done** | Paste directly into `.env.local` from Firebase Console → `saibabatemple-web-dev` (needed for `/api/config` & browser login test) |
-| **Bootstrap first `super_admin` & manual browser sign-in/logout test** | **⏳ Not Done** | Run `npm run admin:bootstrap -- --email <your-email> --confirm` once the 3 web lines are saved |
-| **User manual verification, PR #3 CI green & approval to merge** | **⏳ Not Done** | Blocked until user tests `/admin/login` + approves Stage 3 |
-| **MFA (TOTP/SMS) enforcement on `super_admin`** | **⏳ Not Done** | Firebase Auth MFA requires Identity Platform (Blaze plan) — enable in Stage 10 Trust-owned prod project |
+| 4 public Firebase Web App values in `.env.local` (`STORAGE_BUCKET`, `WEB_API_KEY`, `WEB_AUTH_DOMAIN`, `WEB_APP_ID`) | **✅ Done** | Converted pasted JS snippet into exact `.env` format (no secrets printed); `GET /api/config` verified **`HTTP 200`** (`no-store`) |
+| Bootstrap first `super_admin` + live E2E session & revocation replay test | **✅ Done** | `chinmayir30@gmail.com` bootstrapped (`super_admin`, `active: true`, Custom Claims synced); verified `POST /api/session` (`__session`, `HttpOnly`, `SameSite=Lax`) → `GET /admin` (`200`) → `DELETE /api/session` (`revokeRefreshTokens`) → replay old cookie **`401`** on `/api/session` & redirect/zero data on `/admin` |
+| PR #3 CI green (`verify` on Node 22) | **✅ Done** | https://github.com/chinmayir30/saibabatemple/pull/3 — CI passed in **29s** (`run 51112211904`) |
+| **User approval & squash-merge PR #3 `stage/03-auth-security` → `main`** | **⏳ Not Done** | Only thing left in Stage 3 — waiting on your explicit `"Stage 3 passed — merge PR #3"` approval |
+| **MFA (TOTP/SMS) enforcement on `super_admin`** | **⏳ Not Done** | Firebase Auth MFA requires Identity Platform (Blaze plan) — enable in **Stage 10** Trust-owned prod project |
 | **Firebase Storage (`storage.rules`, `storage.cors.json`, WebP upload)** | **⏳ Not Done** | Next stage — **Stage 4 (`stage/04-storage-media`)** |
 
 ---

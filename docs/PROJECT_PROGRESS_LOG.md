@@ -3,10 +3,10 @@
 > Live record of **everything done, currently in progress, blocked, and decided**. Updated at the end of every stage (and whenever an architecture decision or key document changes) so any new session or teammate can pick up instantly without losing context.
 
 ## Current Status Snapshot
-- **Current Stage:** **Stage 3 Complete — Awaiting User Gate Approval** (`branch: stage/03-auth-security`)
-- **Last Completed Milestone:** Firebase Auth (`saibabatemple-dev`, `firebase@13.5.1`, `firebase-admin@14.7.0`) wired with `__session` cookie, `browserSessionPersistence`, strict `Origin` CSRF guard, `revokeRefreshTokens()`, Postgres-first `SELECT ... FOR UPDATE` last-admin lock, `src/proxy.ts`, `/api/config`, `/api/session`, `/admin/login` (`noindex`), `admin:bootstrap` CLI, full CSP/HSTS/Permissions-Policy, and `apphosting.yaml` `[RUNTIME]` template.
-- **Git Status:** Stage 1 (`c09fde8`) & Stage 2 (`2661b7c`) squash-merged to `main`; Stage 3 on `stage/03-auth-security` (pushing & opening PR #3).
-- **Next Action:** User pastes the 4 public Web App values into `.env.local` → runs `admin:bootstrap` → verifies `/admin/login` & sign-out → approves **"Stage 3 passed — merge PR #3 and proceed to Stage 4"**.
+- **Current Stage:** **Stage 3 Complete — Awaiting User Merge Approval** (`branch: stage/03-auth-security`, PR #3 CI green)
+- **Last Completed Milestone:** Firebase Auth (`saibabatemple-dev`, `firebase@13.5.1`, `firebase-admin@14.7.0`) fully built, bootstrapped (`chinmayir30@gmail.com` → `super_admin`), and verified end-to-end live (`/api/config` `200`, `POST /api/session` `__session` `HttpOnly` `SameSite=Lax`, `/admin` `200`, `DELETE /api/session` `revokeRefreshTokens`, stolen-cookie replay → `401` on `/api/session` & zero data/redirect on `/admin`).
+- **Git Status:** Stage 1 (`c09fde8`) & Stage 2 (`2661b7c`) squash-merged to `main`; Stage 3 PR #3 open & CI green (awaiting explicit user approval to merge).
+- **Next Action:** User approves **"Stage 3 passed — merge PR #3 and proceed to Stage 4"**.
 
 ---
 
@@ -17,7 +17,7 @@
 | **Stage 0** | External Prep & `<TBD — Day 0>` Inputs | — | Pending (User/Trust) | — | 6 trust accounts, DNS/MX backup, Razorpay KYC, content/photos |
 | **Stage 1** | Project Scaffold, Shared Core & CI | `stage/01-foundation` | **Merged (`c09fde8`)** | 2026-12-22 | PR #1 squash-merged; GitHub Actions CI green on Node 22 (`run 51076476823`) |
 | **Stage 2** | Database & ORM (`Neon` + `Drizzle` `pg` Pool) | `stage/02-database` | **Merged (`2661b7c`)** | 2026-12-22 | PR #2 squash-merged; CI green (34s, run `51085945013`); 23 tables live on Neon PG `18.7` |
-| **Stage 3** | Auth & Security Layer (`Firebase Auth` + `__session`) | `stage/03-auth-security` | **Awaiting approval** | — | Auth/session/Origin/proxy/CSP/HSTS/bootstrap all verified; awaiting 4 public web keys in `.env.local` for browser login test |
+| **Stage 3** | Auth & Security Layer (`Firebase Auth` + `__session`) | `stage/03-auth-security` | **Awaiting merge approval** | — | PR #3 CI green (29s); bootstrapped + full live E2E session & revocation replay test passed |
 | **Stage 4** | Image Storage & Upload Pipeline (`Firebase Storage`) | `stage/04-storage-media` | Not started | — | `us-central1`, `storage.rules`, `storage.cors.json`, WebP |
 | **Stage 5** | Public Website, Design System & Legal Pages | `stage/05-public-site` | Not started | — | WCAG 2.1 AA, `/privacy`, `/terms`, `/refund-policy` |
 | **Stage 6** | Modular Admin CMS & Revision Rollback | `stage/06-admin-cms` | Not started | — | Independent tabs, `409` lock, 20 snapshots, Audit Logs |
@@ -71,6 +71,11 @@
   - Built `src/lib/auth/{types,origin,firebase-admin,firebase-client,session}.ts`, `src/lib/repositories/admins.ts`, `src/proxy.ts` (Next.js 16 redirect hint), `src/app/api/{config,session}/route.ts`, `src/app/admin/{layout,page,login/page}.tsx`, `src/components/admin/{AdminLoginForm,AdminSignOutButton}.tsx`, `src/lib/security/headers.ts`, `scripts/bootstrap-admin.ts`, and updated `next.config.ts` (full CSP/HSTS/Permissions-Policy, `X-Robots-Tag: noindex, nofollow` when `APP_ENV !== "production"`, `serverActions.allowedOrigins`) and `apphosting.yaml` (`availability: [RUNTIME]`).
   - Also bumped `pg` `Pool` `connectionTimeoutMillis` from `10_000` → `20_000` ms after catching a real Neon serverless cold-start wake-up timeout during `test:auth`.
   - Verified: `typecheck` (`0`), `lint` (`0`, 0 warnings), unit tests (`16/16`), live `test:auth` (`2/2`, incl. `saibabatemple-dev` Admin SDK connect + concurrent `SELECT ... FOR UPDATE` last-admin lock), `build` (`0`), `admin:bootstrap` negative guard (`EXIT=1`), and 10/10 live HTTP smoke checks (`/admin` `307`, `/admin/login` `200` + `noindex` + CSP/HSTS/Permissions-Policy, `/api/session` `401`/`403`/`200` + clear `__session`, `/api/config` `503` fail-closed).
+- **2026-12-23 — Stage 3 Live Bootstrap & E2E Revocation Proof Completed:**
+  - Converted the 4 public Firebase Web App lines in `.env.local` into exact `.env` format (no secrets printed) and verified `GET /api/config` → `HTTP 200` (`no-store`).
+  - Bootstrapped `chinmayir30@gmail.com` (`uid: zeO095omxkUmGWgWzszbaeIvUL42`) as `super_admin` (`active: true`) in Neon Postgres + Firebase Custom Claims (`{ role: "super_admin", active: true }`).
+  - Ran live E2E session & revocation replay test (using Admin custom token → REST ID token; zero passwords touched): `POST /api/session` (`__session`, `HttpOnly`, `SameSite=Lax`) → `GET /api/session` (`200`) → `GET /admin` (`200` authenticated) → `DELETE /api/session` (`200`, `Max-Age=0`, `revokeRefreshTokens()`) → replay old `__session` on `/api/session` (`401` revoked) & `/admin` (`hasAuthText: false`, redirect to `/admin/login`).
+  - PR #3 (`https://github.com/chinmayir30/saibabatemple/pull/3`) CI `verify` green (29s on Node 22) — awaiting explicit user approval to squash-merge.
 
 ---
 
