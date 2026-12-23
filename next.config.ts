@@ -1,4 +1,19 @@
 import type { NextConfig } from "next";
+import { buildSecurityHeaders } from "./src/lib/security/headers";
+
+function getAllowedActionOrigins(): string[] {
+  const raw = process.env.APP_ORIGIN?.trim();
+  if (!raw) return [];
+  try {
+    return [new URL(raw).host];
+  } catch {
+    return [];
+  }
+}
+
+const isDev = process.env.NODE_ENV !== "production";
+const isProductionEnv = process.env.APP_ENV === "production";
+const allowedActionOrigins = getAllowedActionOrigins();
 
 const nextConfig: NextConfig = {
   // Client uploads already produce compressed WebP (1600px + 400px thumb),
@@ -6,17 +21,20 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  ...(allowedActionOrigins.length > 0
+    ? {
+        experimental: {
+          serverActions: {
+            allowedOrigins: allowedActionOrigins,
+          },
+        },
+      }
+    : {}),
   async headers() {
-    // Stage 1 baseline headers. Full CSP, HSTS, and Permissions-Policy
-    // are added in Stage 3 once Firebase & Razorpay domains are wired.
     return [
       {
         source: "/:path*",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "X-Frame-Options", value: "DENY" },
-        ],
+        headers: buildSecurityHeaders({ isDev, isProductionEnv }),
       },
     ];
   },

@@ -128,7 +128,7 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 | Plugins installed (`Firebase`, `GitHub`) | **✅ Done** | `firebase-tools@16.0.1` installed; `gh@2.97.0` logged in as `chinmayir30` |
 | **GitHub remote repo created, `stage/01-foundation` pushed, PR #1 CI green & merged** | **✅ Done** | `https://github.com/chinmayir30/saibabatemple/pull/1` squash-merged (`c09fde8`), CI run `51076476823` passed in 23s |
 | **Neon PostgreSQL account + pooled `DATABASE_URL` in `.env.local`** | **✅ Done** | Project `spring-sea-70661387` (`aws-ap-southeast-1`, PG `18.7`, Dev/Sandbox) connected in Stage 2 |
-| **Firebase CLI sign-in (`npx -y firebase-tools@latest login`)** | **⏳ Not Done** | Needed next for **Stage 3** (Auth) & **Stage 4** (Storage) |
+| **Firebase CLI sign-in (`npx -y firebase-tools@latest login`)** | **⚠️ Partial** | Logged in as `chinmayir30@gmail.com` — **needs `login --reauth` to the Gmail owning `saibabatemple-dev` before Stage 4 `storage.rules` deploy** |
 | **Razorpay account (Test Mode) & Trust Live KYC** | **⏳ Not Done** | Test Mode needed **Stage 7**; Live KYC under Trust PAN/bank in parallel for **Stage 10** |
 | **Resend account & temple domain DNS verification** | **⏳ Not Done** | Needed **Stage 8** (verify real domain on Trust Resend account in **Stage 10**) |
 | **Domain Registrar check & DNS/MX backup** | **⏳ Not Done** | Needed **Stage 10** cutover |
@@ -167,12 +167,12 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 | Protected deep readiness route (`src/app/api/ready/route.ts`) | **✅ Done** | Verified live: unset token → `503`, wrong token → `401`, valid Bearer token → `200` + `SELECT 1` + `no-store` |
 | Integration test suite (`tests/integration/db.test.ts`) | **✅ Done** | 3/3 pass on live Neon: 23 tables, negative `CHECK`s, `UNIQUE`/`RESTRICT`, **concurrent `SELECT ... FOR UPDATE` race test** (1 winner of 2), zero leftover test rows |
 | `typecheck`, `lint`, `test`, `build` | **✅ Done** | `typecheck` `0`, `lint` `0` (**0 errors, 0 warnings**), unit tests `11/11`, `test:db` `3/3`, `next build` `0` |
-| **User manual verification & "Stage 2 passed" approval** | **⏳ Not Done** | Waiting for user to verify Neon tables & `/api/ready` checks |
-| **PR #2 CI green & squash-merge `stage/02-database` → `main`** | **⏳ Not Done** | PR to be opened; merge blocked until user approves |
+| **User manual verification & "Stage 2 passed" approval** | **✅ Done** | Approved 2026-12-22 |
+| **PR #2 CI green & squash-merge `stage/02-database` → `main`** | **✅ Done** | CI `verify` passed (34s, run `51085945013`); squash-merged (`2661b7c`), remote & local branch deleted |
 | **Fresh trust-owned Neon Prod DB + `sslmode=verify-full` + daily `pg_dump` v18 backup** | **⏳ Not Done** | Scheduled for **Stage 10** (dev Neon free tier has only 6h restore history!) |
 | **Revoke temporary Neon MCP key (`3670229`) after dev/if unneeded** | **⏳ Not Done** | `neon api-keys revoke 3670229` (account-wide R/W key minted by `neon init`) |
-| **Domain repositories (`content`, `media`, `admin`, `sevas`, `payments`)** | **⏳ Not Done** | Added per-stage in **Stages 4–8** |
-| **Firebase Auth / `__session` / `proxy.ts` / CSP / HSTS** | **⏳ Not Done** | Next stage — **Stage 3 (`stage/03-auth-security`)** |
+| **Domain repositories (`content`, `media`, `admin`, `sevas`, `payments`)** | **⚠️ Partial** | `admins.ts` **✅ Done (Stage 3)**; `content`, `media`, `sevas`, `payments` added in **Stages 4–8** |
+| **Firebase Auth / `__session` / `proxy.ts` / CSP / HSTS** | **✅ Done** | Completed & live-verified in **Stage 3 (`stage/03-auth-security`, PR #3)** |
 
 ---
 
@@ -193,6 +193,29 @@ Every stage below uses its own branch (`stage/01-foundation`, ..., `stage/10-hos
 - `tests/integration/auth.test.mjs`
 
 **Stage 3 Gate:** Unauth `/api/admin/*` → `401`; wrong role → `403`; wrong/missing `Origin` → `403`; `__session` cookie flags verified in DevTools; logout revokes token (copied old cookie immediately returns `401`); disabled admin blocked; concurrent two-admin demotion blocked by `SELECT ... FOR UPDATE`; `/admin` outputs `noindex`; security headers verified.
+
+#### Stage 3 Status Tracker — Done vs. Not Implemented *(updated 2026-12-23, branch `stage/03-auth-security`)*
+
+| Item | Status | Notes |
+|---|---|---|
+| Dev Firebase project (`saibabatemple-dev`) & local Admin SDK key wired | **✅ Done** | Key file moved into repo root (gitignored); `FIREBASE_PROJECT_ID`/`CLIENT_EMAIL`/`PRIVATE_KEY` set in `.env.local` (values hidden) |
+| Installed `firebase@13.5.1` & `firebase-admin@14.7.0` | **✅ Done** | Clean install (+196 pkgs); 4 moderate transitive npm audit advisories noted honestly |
+| Auth libs (`src/lib/auth/`: `types`, `origin`, `firebase-admin`, `firebase-client`, `session`) | **✅ Done** | `__session` cookie, `browserSessionPersistence`, `auth_time <= 300s`, `verifySessionCookie(true)`, Postgres `active` check, `revokeRefreshTokens()` |
+| Admin repository + last-admin lock (`src/lib/repositories/admins.ts`) | **✅ Done** | Postgres-first upsert + `audit_logs` + `SELECT ... FOR UPDATE` preventing concurrent removal of last active `super_admin` |
+| Next.js 16 `src/proxy.ts` redirect hint | **✅ Done** | Redirects `/admin` without `__session` → `/admin/login` (`307`); real auth remains server-side |
+| API routes (`/api/config`, `/api/session` GET/POST/DELETE) | **✅ Done** | Strict `Origin` CSRF guard (`403`), `no-store`, revokes refresh tokens & clears `__session` on `DELETE` |
+| Admin UI shell (`/admin/layout.tsx`, `/admin/login`, `/admin`, sign-out) | **✅ Done** | `robots: noindex, nofollow`, WCAG AA form, password-reset button, MFA notice |
+| CLI bootstrap (`scripts/bootstrap-admin.ts` + `npm run admin:bootstrap`) | **✅ Done** | Refuses without `--email` + `--confirm`; writes Postgres FIRST then Firebase Custom Claims |
+| Full CSP / HSTS / Permissions-Policy / `X-Robots-Tag` + `apphosting.yaml` | **✅ Done** | `src/lib/security/headers.ts` + `next.config.ts` (`allowedOrigins`, Firebase + Razorpay + `blob:`); `apphosting.yaml` marks all secrets `[RUNTIME]` |
+| Automated + live smoke verification | **✅ Done** | `typecheck` `0`, `lint` `0` (0 warnings), unit `16/16`, live `test:auth` `2/2` (incl. `FOR UPDATE` race), `build` `0`, 10/10 HTTP smoke checks |
+| 4 public Firebase Web App values in `.env.local` (`STORAGE_BUCKET`, `WEB_API_KEY`, `WEB_AUTH_DOMAIN`, `WEB_APP_ID`) | **✅ Done** | Converted pasted JS snippet into exact `.env` format (no secrets printed); `GET /api/config` verified **`HTTP 200`** (`no-store`) |
+| Bootstrap first `super_admin` + live E2E session & revocation replay test | **✅ Done** | `chinmayir30@gmail.com` bootstrapped (`super_admin`, `active: true`, Custom Claims synced); verified `POST /api/session` (`__session`, `HttpOnly`, `SameSite=Lax`) → `GET /admin` (`200`) → `DELETE /api/session` (`revokeRefreshTokens`) → replay old cookie **`401`** on `/api/session` & redirect/zero data on `/admin` |
+| Live disabled-admin cookie-in-hand rejection test | **✅ Done** | Temp Firebase user + `content_editor` row → issued `__session` → `GET /api/session` **`200`** → flipped Postgres `active = false` → immediate `GET /api/session` **`401`** (`DIS_EXIT=0`; temp user & row deleted) |
+| PR #3 CI green (`verify` on Node 22) | **✅ Done** | https://github.com/chinmayir30/saibabatemple/pull/3 — CI passed in **39s** on `a85f6f6` (`run 51306815650`) |
+| **Real browser password sign-in & "Forgot password?" email click-through** | **⏳ Not Run (Optional manual check)** | Session flow proven via custom token + REST ID token; user password intentionally never shared with AI |
+| **User approval & squash-merge PR #3 `stage/03-auth-security` → `main`** | **⏳ Not Done** | Only merge gate left in Stage 3 — waiting on your explicit `"merge PR #3"` approval |
+| **MFA (TOTP/SMS) enforcement on `super_admin`** | **⏳ Not Done** | Firebase Auth MFA requires Identity Platform (Blaze plan) — enable in **Stage 10** Trust-owned prod project |
+| **Firebase Storage (`storage.rules`, `storage.cors.json`, WebP upload)** | **⏳ Not Done** | Next stage — **Stage 4 (`stage/04-storage-media`)** |
 
 ---
 
